@@ -3,143 +3,319 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a10">
     <title>文燈 · 官方首頁</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🪔%3C/text%3E%3C/svg%3E">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        /* ============ 变量 ============ */
+        :root {
+            --bg: #0a0a10;
+            --grid: rgba(0, 240, 255, 0.045);
+            --panel: rgba(8, 8, 14, 0.92);
+            --panel-soft: rgba(0, 240, 255, 0.03);
+            --yellow: #fcee0a;
+            --cyan: #00f0ff;
+            --magenta: #ff003c;
+            --green: #39ff88;
+            --text: #d9dbe3;
+            --text-dim: #7c8090;
+            --border: rgba(0, 240, 255, 0.25);
+            --border-strong: rgba(0, 240, 255, 0.55);
+            --font: "Rajdhani", "Chakra Petch", "Orbitron", "Arial Black", "Microsoft JhengHei", "PingFang SC", "Noto Sans SC", sans-serif;
+        }
+
+        body.dark-mode {
+            --bg: #050508;
+            --grid: rgba(252, 238, 10, 0.045);
+            --panel: rgba(3, 3, 6, 0.95);
+            --panel-soft: rgba(252, 238, 10, 0.02);
+        }
+
+        /* ============ 基础 ============ */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html {
+            scroll-behavior: smooth;
+            /* 强制吸附 */
+            scroll-snap-type: y mandatory;
         }
 
         body {
-            font-family: "Noto Serif SC", "Georgia", "Times New Roman", serif;
+            font-family: var(--font);
             min-height: 100vh;
-            padding: 40px 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            color: #e0e8ff;
-            background: #0a0e1a;
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            transition: background-image 1.5s ease;
+            padding: 0;
+            color: var(--text);
+            background-color: var(--bg);
             position: relative;
+            /* clip 不会创建滚动容器，保证 html 仍是根滚动容器 */
+            overflow-x: clip;
+            transition: background-color 0.5s ease;
+            -webkit-font-smoothing: antialiased;
+            letter-spacing: 0.2px;
         }
 
+        /* 网格背景 */
         body::before {
             content: "";
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: inherit;
-            background-size: cover;
-            background-position: center;
+            inset: 0;
+            background-image:
+                linear-gradient(var(--grid) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+            background-size: 44px 44px;
             z-index: -2;
-            transition: opacity 1.5s ease;
+            pointer-events: none;
+            -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, #000 30%, transparent 100%);
+            mask-image: radial-gradient(ellipse 90% 80% at 50% 40%, #000 30%, transparent 100%);
         }
 
+        /* CRT 扫描线 */
         body::after {
             content: "";
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(ellipse at 30% 40%, rgba(180, 215, 240, 0.30) 0%, rgba(210, 230, 248, 0.15) 100%);
+            inset: 0;
+            pointer-events: none;
+            z-index: 999;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0, 0, 0, 0.12) 0px,
+                rgba(0, 0, 0, 0.12) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            opacity: 0.45;
+        }
+
+        /* 环境光晕 */
+        .ambient-glow {
+            position: fixed;
+            pointer-events: none;
             z-index: -1;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.15;
+        }
+        .ambient-glow.one { width: 500px; height: 500px; background: var(--yellow); top: -200px; left: -200px; }
+        .ambient-glow.two { width: 600px; height: 600px; background: var(--cyan); bottom: -250px; right: -250px; opacity: 0.12; }
+
+        /* ============ 顶部滚动进度条 ============ */
+        .scroll-progress {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: rgba(0, 240, 255, 0.08);
+            z-index: 1000;
             pointer-events: none;
         }
-
-        body.dark-mode::after {
-            background: radial-gradient(ellipse at 30% 40%, rgba(10, 25, 55, 0.60) 0%, rgba(0, 5, 20, 0.85) 100%);
-        }
-
-        .main-container {
-            max-width: 920px;
+        .scroll-progress-bar {
+            height: 100%;
             width: 100%;
-            background: rgba(15, 25, 50, 0.55);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border-radius: 32px 32px 28px 28px;
-            padding: 44px 48px 36px;
+            transform-origin: left center;
+            transform: scaleX(0);
+            background: linear-gradient(90deg, var(--magenta), var(--yellow), var(--cyan));
+            box-shadow: 0 0 14px rgba(252, 238, 10, 0.6);
+            transition: transform 0.1s linear;
+        }
+
+        /* ============ 右侧章节导航 ============ */
+        .chapter-nav {
+            position: fixed;
+            right: clamp(10px, 2.2vw, 26px);
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 900;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .nav-dot {
             position: relative;
-            transition: background 0.5s ease, box-shadow 0.5s ease;
-            border: 2px solid #f5efe8;
-            box-shadow:
-                0 12px 48px rgba(0, 0, 30, 0.5),
-                0 0 0 2px rgba(245, 239, 232, 0.10) inset,
-                0 0 0 4px rgba(245, 239, 232, 0.04) inset;
+            width: 12px; height: 12px;
+            display: block;
+            border: 1px solid rgba(0, 240, 255, 0.45);
+            background: transparent;
+            transform: rotate(45deg);
+            transition: all 0.3s ease;
+            text-decoration: none;
         }
 
-        .main-container::before {
-            content: "❧";
-            position: absolute;
-            top: -14px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 28px;
-            color: rgba(245, 239, 232, 0.30);
-            background: rgba(15, 25, 50, 0.55);
-            backdrop-filter: blur(8px);
-            padding: 0 18px;
-            border-radius: 30px;
-            border: 1px solid rgba(245, 239, 232, 0.20);
-            box-shadow: 0 0 20px rgba(60, 140, 255, 0.04);
-        }
-
-        .main-container::after {
+        .nav-dot::after {
             content: "";
             position: absolute;
-            top: 8px;
-            left: 30px;
-            right: 30px;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, rgba(245, 239, 232, 0.15), rgba(245, 239, 232, 0.15), transparent);
-            border-radius: 2px;
+            inset: 2px;
+            background: transparent;
+            transition: background 0.3s ease;
         }
 
-        body.dark-mode .main-container {
-            background: rgba(5, 10, 30, 0.65);
-            border-color: #f5efe8;
-            box-shadow:
-                0 12px 48px rgba(0, 0, 10, 0.6),
-                0 0 0 2px rgba(245, 239, 232, 0.08) inset,
-                0 0 0 4px rgba(245, 239, 232, 0.03) inset;
+        .nav-dot:hover { border-color: var(--yellow); }
+        .nav-dot.active {
+            border-color: var(--yellow);
+            box-shadow: 0 0 12px rgba(252, 238, 10, 0.8);
         }
-        body.dark-mode .main-container::before {
-            background: rgba(5, 10, 30, 0.65);
-            color: rgba(245, 239, 232, 0.25);
-            border-color: rgba(245, 239, 232, 0.15);
-        }
-        body.dark-mode .main-container::after {
-            background: linear-gradient(90deg, transparent, rgba(245, 239, 232, 0.10), rgba(245, 239, 232, 0.10), transparent);
+        .nav-dot.active::after { background: var(--yellow); }
+
+        .nav-label {
+            position: absolute;
+            right: 22px;
+            top: 50%;
+            transform: translateY(-50%) translateX(8px);
+            white-space: nowrap;
+            font-size: 11px;
+            font-weight: 800;
+            font-style: italic;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--yellow);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            text-shadow: 0 0 10px rgba(252, 238, 10, 0.6);
         }
 
-        .header {
+        .nav-dot:hover .nav-label,
+        .nav-dot.active .nav-label {
+            opacity: 1;
+            transform: translateY(-50%) translateX(0);
+        }
+
+        /* ============ 章节容器 ============ */
+        .chapter {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: clamp(56px, 8vh, 96px) clamp(20px, 6vw, 96px);
+            position: relative;
+            overflow: hidden;
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            border-bottom: 1px solid rgba(0, 240, 255, 0.08);
+        }
+
+        .chapter-inner {
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* 巨大章节编号背景 */
+        .ghost-num {
+            position: absolute;
+            top: 50%;
+            right: 1vw;
+            transform: translateY(-50%);
+            font-size: clamp(140px, 26vw, 340px);
+            font-weight: 900;
+            font-style: italic;
+            line-height: 0.8;
+            letter-spacing: -0.04em;
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(0, 240, 255, 0.09);
+            pointer-events: none;
+            user-select: none;
+            z-index: 0;
+        }
+        body.dark-mode .ghost-num { -webkit-text-stroke-color: rgba(252, 238, 10, 0.09); }
+
+        /* ============ 入场动画 ============ */
+        .chapter-inner > * {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.85s cubic-bezier(.2, .7, .3, 1), transform 0.85s cubic-bezier(.2, .7, .3, 1);
+        }
+        .chapter.is-active .chapter-inner > * {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .chapter-inner > *:nth-child(1) { transition-delay: 0.05s; }
+        .chapter-inner > *:nth-child(2) { transition-delay: 0.15s; }
+        .chapter-inner > *:nth-child(3) { transition-delay: 0.25s; }
+        .chapter-inner > *:nth-child(4) { transition-delay: 0.35s; }
+
+        /* 卡片逐个入场 */
+        .chapter .card {
+            opacity: 0;
+            transform: translateY(26px);
+            transition: opacity 0.7s ease, transform 0.7s ease, border-color 0.3s ease, box-shadow 0.3s ease, background 0.4s ease;
+        }
+        .chapter.is-active .card { opacity: 1; transform: translateY(0); }
+        .chapter.is-active .card:nth-child(1) { transition-delay: 0.25s; }
+        .chapter.is-active .card:nth-child(2) { transition-delay: 0.35s; }
+        .chapter.is-active .card:nth-child(3) { transition-delay: 0.45s; }
+        .chapter.is-active .card:nth-child(4) { transition-delay: 0.55s; }
+
+        /* ============ 章节标题 ============ */
+        .chapter-head {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 6px 18px;
+            margin-bottom: clamp(22px, 4vh, 40px);
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(0, 240, 255, 0.15);
+        }
+
+        .chapter-index {
+            font-size: 12px;
+            font-weight: 800;
+            font-style: italic;
+            letter-spacing: 5px;
+            color: var(--magenta);
+            text-shadow: 0 0 12px rgba(255, 0, 60, 0.5);
+            text-transform: uppercase;
+        }
+
+        .chapter-name {
+            font-size: clamp(20px, 3.2vw, 34px);
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--yellow);
+            text-shadow:
+                2px 0 0 rgba(255, 0, 60, 0.4),
+                -2px 0 0 rgba(0, 240, 255, 0.4),
+                0 0 24px rgba(252, 238, 10, 0.25);
+        }
+
+        .chapter-desc {
+            font-size: 13px;
+            letter-spacing: 1.5px;
+            color: var(--text-dim);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        /* ============ Hero 区 ============ */
+        .hero .chapter-inner { text-align: left; }
+
+        .hero-top {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
             flex-wrap: wrap;
-            gap: 16px 8px;
-            margin-bottom: 16px;
-            position: relative;
-            z-index: 1;
+            gap: 16px;
+            margin-bottom: clamp(28px, 6vh, 60px);
         }
 
         .brand {
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            gap: 10px;
+            gap: 14px;
+            text-decoration: none;
+            color: inherit;
+            cursor: pointer;
         }
 
         .brand .logo {
-            font-size: 42px;
+            font-size: clamp(34px, 5vw, 48px);
             line-height: 1;
-            filter: drop-shadow(0 2px 12px rgba(60, 140, 255, 0.25));
+            filter: drop-shadow(0 0 12px rgba(252, 238, 10, 0.5));
             animation: float 4s ease-in-out infinite;
+            transition: filter 0.3s ease;
         }
 
         @keyframes float {
@@ -148,399 +324,470 @@
         }
 
         .brand .title {
-            font-size: 28px;
-            font-weight: 700;
-            letter-spacing: 4px;
-            background: linear-gradient(135deg, #c8ddf0, #8ab8ff);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            text-shadow: 0 0 30px rgba(74, 140, 255, 0.10);
+            font-size: clamp(30px, 6vw, 56px);
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: 8px;
+            color: var(--yellow);
+            text-transform: uppercase;
+            text-shadow:
+                2px 0 0 rgba(255, 0, 60, 0.55),
+                -2px 0 0 rgba(0, 240, 255, 0.55),
+                0 0 26px rgba(252, 238, 10, 0.3);
+            line-height: 1.05;
+            transition: text-shadow 0.3s ease, color 0.3s ease;
         }
+
         .brand .title .sub {
-            font-size: 14px;
-            font-weight: 400;
-            -webkit-text-fill-color: rgba(180, 200, 230, 0.40);
-            background: none;
-            letter-spacing: 2px;
-            margin-left: 4px;
+            display: inline-block;
+            font-size: 13px;
+            font-weight: 600;
+            font-style: normal;
+            color: var(--cyan);
+            letter-spacing: 3px;
+            text-shadow: none;
+            margin-left: 10px;
+            vertical-align: middle;
         }
+
+        .brand:hover .title {
+            color: #fffbe0;
+            text-shadow:
+                3px 0 0 rgba(255, 0, 60, 0.8),
+                -3px 0 0 rgba(0, 240, 255, 0.8),
+                0 0 38px rgba(252, 238, 10, 0.7);
+        }
+        .brand:hover .logo { filter: drop-shadow(0 0 22px rgba(252, 238, 10, 0.9)); }
 
         .header-actions {
             display: flex;
-            gap: 6px;
+            gap: 10px;
             align-items: center;
             flex-shrink: 0;
-            padding-top: 4px;
+            padding-top: 8px;
         }
 
         .header-actions button {
-            background: rgba(20, 40, 80, 0.30);
-            border: 1px solid rgba(245, 239, 232, 0.20);
-            border-radius: 30px;
-            padding: 6px 16px;
-            font-size: 14px;
-            color: #c0d8f0;
-            cursor: pointer;
-            transition: all 0.25s ease;
-            backdrop-filter: blur(4px);
+            background: transparent;
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            padding: 7px 18px;
             font-family: inherit;
-            display: flex;
-            align-items: center;
-            gap: 4px;
+            font-size: 12px;
+            font-weight: 700;
+            font-style: italic;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
         }
 
         .header-actions button:hover {
-            background: rgba(30, 60, 120, 0.40);
-            border-color: rgba(245, 239, 232, 0.40);
-            transform: translateY(-1px);
-            box-shadow: 0 4px 16px rgba(60, 140, 255, 0.08);
-            color: #e8f0ff;
+            background: var(--cyan);
+            color: #000;
+            filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.7));
         }
 
-        body.dark-mode .header-actions button {
-            background: rgba(10, 20, 50, 0.40);
-            border-color: rgba(245, 239, 232, 0.15);
-            color: #a0b8e0;
-        }
-        body.dark-mode .header-actions button:hover {
-            background: rgba(20, 40, 80, 0.50);
-            border-color: rgba(245, 239, 232, 0.30);
-            color: #c8d8f0;
+        .hero-kicker {
+            font-size: 12px;
+            font-weight: 800;
+            font-style: italic;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--magenta);
+            margin-bottom: 18px;
+            text-shadow: 0 0 12px rgba(255, 0, 60, 0.45);
         }
 
         .greeting-section {
-            margin: 8px 0 18px;
-            padding-bottom: 12px;
-            border-bottom: 2px dotted rgba(245, 239, 232, 0.15);
-            position: relative;
-            z-index: 1;
-        }
-
-        body.dark-mode .greeting-section {
-            border-bottom-color: rgba(245, 239, 232, 0.10);
+            padding: 20px 24px;
+            background: var(--panel-soft);
+            border: 1px solid rgba(0, 240, 255, 0.12);
+            max-width: 920px;
         }
 
         .greeting-section .quote {
-            font-size: 16px;
+            font-size: clamp(14px, 1.6vw, 16px);
             font-style: italic;
-            color: #c8d8f0;
-            letter-spacing: 0.5px;
-            line-height: 1.8;
-            text-shadow: 0 1px 4px rgba(0, 0, 10, 0.3);
-        }
-        .greeting-section .quote .highlight {
-            color: #8ab8ff;
-            font-weight: 500;
+            color: var(--text);
+            letter-spacing: 0.4px;
+            line-height: 1.95;
         }
 
-        body.dark-mode .greeting-section .quote {
-            color: #b0c8e8;
-        }
-        body.dark-mode .greeting-section .quote .highlight {
-            color: #6aa5ff;
+        .greeting-section .quote .highlight {
+            color: var(--yellow);
+            font-weight: 800;
+            text-shadow: 0 0 10px rgba(252, 238, 10, 0.5);
         }
 
         .greeting-section .meta {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-top: 8px;
-            font-size: 13px;
-            color: rgba(180, 200, 230, 0.40);
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px dashed rgba(0, 240, 255, 0.15);
+            font-size: 12px;
+            color: var(--text-dim);
             flex-wrap: wrap;
             gap: 4px 12px;
-        }
-        body.dark-mode .greeting-section .meta {
-            color: rgba(120, 160, 210, 0.30);
-        }
-        .greeting-section .meta .time-display {
-            font-feature-settings: "tnum";
-            letter-spacing: 1px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
         }
 
+        .greeting-section .meta .time-display {
+            font-feature-settings: "tnum";
+            letter-spacing: 2px;
+            color: var(--cyan);
+        }
+
+        /* ============ 内容网格 ============ */
         .content-grid {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 28px;
-            position: relative;
-            z-index: 1;
-            margin: 6px 0 10px;
+            gap: 20px;
         }
 
-        @media (min-width: 680px) {
-            .content-grid {
-                grid-template-columns: 1fr 1fr;
-            }
-            .content-grid .full-width {
-                grid-column: 1 / -1;
-            }
+        @media (min-width: 720px) {
+            .content-grid { grid-template-columns: 1fr 1fr; }
+            .content-grid .full-width { grid-column: 1 / -1; }
         }
 
+        /* ============ 卡片 ============ */
         .card {
-            background: rgba(10, 25, 50, 0.35);
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-            border-radius: 20px;
-            padding: 22px 26px 24px;
-            border: 1px solid rgba(245, 239, 232, 0.25);
-            box-shadow: 0 2px 12px rgba(0, 0, 20, 0.10);
-            transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+            background: rgba(6, 6, 10, 0.6);
+            border: 1px solid rgba(0, 240, 255, 0.20);
+            padding: 20px 22px 22px;
             position: relative;
         }
 
         .card::before {
             content: "";
             position: absolute;
-            top: 6px;
-            left: 6px;
-            right: 6px;
-            bottom: 6px;
-            border: 1px solid rgba(245, 239, 232, 0.08);
-            border-radius: 16px;
+            top: -1px; left: -1px;
+            width: 20px; height: 20px;
+            border-top: 2px solid var(--yellow);
+            border-left: 2px solid var(--yellow);
             pointer-events: none;
+            transition: width 0.3s, height 0.3s;
+        }
+        .card::after {
+            content: "";
+            position: absolute;
+            bottom: -1px; right: -1px;
+            width: 20px; height: 20px;
+            border-bottom: 2px solid var(--yellow);
+            border-right: 2px solid var(--yellow);
+            pointer-events: none;
+            transition: width 0.3s, height 0.3s;
         }
 
-        body.dark-mode .card {
-            background: rgba(5, 15, 35, 0.45);
-            border-color: rgba(245, 239, 232, 0.20);
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.20);
+        .card:hover {
+            border-color: var(--border-strong);
+            box-shadow: 0 0 40px rgba(0, 240, 255, 0.08);
+            background: rgba(8, 8, 14, 0.85);
         }
-        body.dark-mode .card::before {
-            border-color: rgba(245, 239, 232, 0.06);
-        }
+        .card:hover::before, .card:hover::after { width: 28px; height: 28px; }
 
         .card .card-title {
-            font-size: 18px;
-            font-weight: 600;
-            letter-spacing: 1.5px;
-            color: #c8ddf0;
+            font-size: 14px;
+            font-weight: 800;
+            font-style: italic;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--yellow);
             margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            border-bottom: 1px solid rgba(245, 239, 232, 0.12);
-            padding-bottom: 8px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(0, 240, 255, 0.15);
         }
-        body.dark-mode .card .card-title {
-            color: #b0c8e8;
-            border-bottom-color: rgba(245, 239, 232, 0.08);
+
+        .card .card-title::before {
+            content: "// ";
+            color: var(--magenta);
+            font-weight: 900;
+            letter-spacing: 0;
         }
 
         .card p, .card li {
-            font-size: 15px;
-            line-height: 1.8;
-            color: #c8d8f0;
-        }
-        body.dark-mode .card p, body.dark-mode .card li {
-            color: #b0c0d8;
+            font-size: 14px;
+            line-height: 1.85;
+            color: var(--text);
+            letter-spacing: 0.3px;
         }
 
-        .card ul {
-            list-style: none;
-            padding: 0;
-        }
-        .card ul li {
-            padding: 4px 0 4px 24px;
-            position: relative;
-        }
+        .card p strong { color: var(--yellow); font-weight: 800; }
+
+        .card ul { list-style: none; padding: 0; }
+        .card ul li { padding: 4px 0 4px 22px; position: relative; }
         .card ul li::before {
-            content: "❧";
+            content: "▸";
             position: absolute;
-            left: 2px;
-            top: 4px;
-            color: rgba(245, 239, 232, 0.35);
-            font-size: 14px;
-        }
-        body.dark-mode .card ul li::before {
-            color: rgba(245, 239, 232, 0.25);
+            left: 2px; top: 4px;
+            color: var(--yellow);
+            font-size: 13px;
+            text-shadow: 0 0 6px rgba(252, 238, 10, 0.6);
         }
 
         .card .highlight-box {
-            background: rgba(20, 50, 100, 0.10);
-            border-left: 3px solid #8ab8ff;
-            padding: 12px 18px;
-            border-radius: 0 8px 8px 0;
+            background: rgba(0, 240, 255, 0.04);
+            border: 1px solid rgba(0, 240, 255, 0.18);
+            padding: 11px 15px;
             margin: 10px 0 4px;
             font-style: italic;
-            color: #b8d0f0;
-        }
-        body.dark-mode .card .highlight-box {
-            background: rgba(10, 30, 70, 0.12);
-            border-left-color: #6aa5ff;
+            color: #a8dce8;
+            font-size: 13.5px;
+            line-height: 1.75;
         }
 
-        .download-btn {
-            display: inline-block;
-            background: linear-gradient(135deg, #4a8cff, #2a6adf);
-            color: #f0f6ff;
-            padding: 10px 28px;
-            border-radius: 40px;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 16px;
+        .info-panel {
+            margin-top: 12px;
+            padding: 11px 15px;
+            background: rgba(252, 238, 10, 0.04);
+            border: 1px solid rgba(252, 238, 10, 0.15);
+        }
+        .info-panel p {
+            font-size: 13px !important;
+            color: var(--text-dim) !important;
+            font-style: italic;
+            line-height: 1.75 !important;
+            margin: 0;
+        }
+
+        /* 特性标签行 */
+        .feature-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 14px;
+            font-size: 11.5px;
+            color: var(--text-dim);
+            margin-top: 10px;
             letter-spacing: 1px;
-            transition: all 0.3s ease;
-            box-shadow: 0 2px 12px rgba(74, 140, 255, 0.20);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            margin-top: 6px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        .feature-row .sep { color: rgba(0, 240, 255, 0.3); }
+
+        /* ============ 按钮 ============ */
+        .download-btn {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-        }
-        .download-btn:hover {
-            background: linear-gradient(135deg, #5a9aff, #3a7aff);
-            transform: translateY(-2px);
-            box-shadow: 0 8px 28px rgba(74, 140, 255, 0.25);
-        }
-        body.dark-mode .download-btn {
-            background: linear-gradient(135deg, #3a7aff, #1a5adf);
-        }
-        body.dark-mode .download-btn:hover {
-            background: linear-gradient(135deg, #4a8cff, #2a6adf);
+            background: var(--yellow);
+            color: #000;
+            padding: 9px 22px;
+            font-family: inherit;
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: 1.5px;
+            font-size: 13px;
+            text-transform: uppercase;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
         }
 
+        .download-btn:hover {
+            background: #fff;
+            filter: drop-shadow(0 0 14px rgba(252, 238, 10, 0.8));
+            transform: translateY(-1px);
+        }
+
+        .download-btn.dark {
+            background: #12121a;
+            color: var(--text);
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+        }
+        .download-btn.dark:hover {
+            background: #22222e;
+            color: #fff;
+            filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.2));
+        }
+
+        /* ============ 徽章 ============ */
         .badge {
-            display: inline-block;
-            background: rgba(20, 50, 100, 0.15);
-            padding: 2px 14px;
-            border-radius: 30px;
-            font-size: 12px;
-            color: rgba(180, 200, 230, 0.50);
-            letter-spacing: 1px;
-            border: 1px solid rgba(245, 239, 232, 0.15);
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 14px;
+            border: 1px solid var(--magenta);
+            color: var(--magenta);
+            font-size: 11.5px;
+            font-weight: 800;
+            font-style: italic;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+            background: rgba(255, 0, 60, 0.06);
         }
-        body.dark-mode .badge {
-            color: rgba(120, 160, 210, 0.40);
-            border-color: rgba(245, 239, 232, 0.12);
+
+        /* ============ 文本链接 ============ */
+        .text-link {
+            color: var(--cyan);
+            text-decoration: none;
+            border-bottom: 1px dotted rgba(0, 240, 255, 0.4);
+            transition: color 0.2s, border-color 0.2s, text-shadow 0.2s;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            font-size: 14px;
         }
+        .text-link:hover {
+            color: var(--yellow);
+            border-bottom-color: var(--yellow);
+            text-shadow: 0 0 10px rgba(252, 238, 10, 0.5);
+        }
+
+        .link-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px 32px;
+            margin-top: 6px;
+        }
+
+        /* ============ 终章 ============ */
+        .chapter.end { border-bottom: none; }
 
         .footer {
-            margin-top: 24px;
-            padding-top: 18px;
-            border-top: 2px dotted rgba(245, 239, 232, 0.12);
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 12px;
-            font-size: 13px;
-            color: rgba(180, 200, 230, 0.35);
-            position: relative;
-            z-index: 1;
-        }
-        body.dark-mode .footer {
-            border-top-color: rgba(245, 239, 232, 0.08);
-            color: rgba(120, 160, 210, 0.25);
+            gap: 16px;
+            font-size: 12px;
+            color: var(--text-dim);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-weight: 600;
         }
 
         .footer .footer-links {
             display: flex;
             gap: 18px;
             align-items: center;
+            flex-wrap: wrap;
         }
         .footer .footer-links a {
-            color: rgba(180, 200, 230, 0.45);
+            color: var(--text-dim);
             text-decoration: none;
             transition: color 0.2s;
-            border-bottom: 1px dotted rgba(245, 239, 232, 0.25);
+            border-bottom: 1px dotted rgba(0, 240, 255, 0.25);
+            padding-bottom: 1px;
         }
         .footer .footer-links a:hover {
-            color: #8ab8ff;
-            border-bottom-color: #4a8cff;
-        }
-        body.dark-mode .footer .footer-links a {
-            color: rgba(120, 160, 210, 0.35);
-            border-bottom-color: rgba(245, 239, 232, 0.15);
-        }
-        body.dark-mode .footer .footer-links a:hover {
-            color: #6aa5ff;
-            border-bottom-color: #3a7aff;
+            color: var(--cyan);
+            border-bottom-color: var(--cyan);
         }
 
         .footer .theme-toggle {
-            background: none;
-            border: none;
-            font-size: 18px;
+            background: transparent;
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            font-size: 15px;
             cursor: pointer;
-            color: rgba(180, 200, 230, 0.35);
-            transition: transform 0.3s ease, color 0.3s ease;
-            padding: 2px 6px;
+            padding: 4px 10px;
+            transition: all 0.2s ease;
+            clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+            line-height: 1;
         }
         .footer .theme-toggle:hover {
-            transform: rotate(20deg);
-            color: #8ab8ff;
-        }
-        body.dark-mode .footer .theme-toggle {
-            color: rgba(120, 160, 210, 0.25);
-        }
-        body.dark-mode .footer .theme-toggle:hover {
-            color: #6aa5ff;
+            background: var(--cyan);
+            color: #000;
+            filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.7));
         }
 
+        .end-mark {
+            font-size: clamp(26px, 4.6vw, 44px);
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            color: var(--yellow);
+            text-shadow:
+                2px 0 0 rgba(255, 0, 60, 0.5),
+                -2px 0 0 rgba(0, 240, 255, 0.5),
+                0 0 30px rgba(252, 238, 10, 0.35);
+            margin-bottom: 24px;
+        }
+
+        /* ============ Toast ============ */
         .toast-container {
             position: fixed;
             bottom: 24px;
             right: 24px;
-            z-index: 999;
+            z-index: 9999;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 10px;
             pointer-events: none;
         }
+
         .toast {
-            background: rgba(10, 25, 50, 0.75);
-            backdrop-filter: blur(12px);
-            padding: 10px 22px;
-            border-radius: 40px;
-            font-size: 14px;
-            color: #c8d8f0;
-            border: 1px solid rgba(245, 239, 232, 0.15);
-            box-shadow: 0 4px 20px rgba(0, 0, 20, 0.30);
-            animation: slideUp 0.35s ease;
+            background: rgba(0, 0, 0, 0.92);
+            padding: 11px 24px;
+            font-size: 13px;
+            font-weight: 700;
+            font-style: italic;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.3);
+            animation: slideUp 0.3s ease;
             pointer-events: auto;
             transition: opacity 0.4s ease, transform 0.4s ease;
+            clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
         }
-        body.dark-mode .toast {
-            background: rgba(5, 10, 30, 0.80);
-            color: #b0c8e8;
-            border-color: rgba(245, 239, 232, 0.10);
+        .toast.success {
+            border-color: var(--green);
+            color: var(--green);
+            box-shadow: 0 0 30px rgba(57, 255, 136, 0.3);
         }
-        .toast.success { border-left: 4px solid #44cc88; }
-        .toast.info { border-left: 4px solid #4a8cff; }
 
         @keyframes slideUp {
             from { opacity: 0; transform: translateY(20px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        @media (max-width: 640px) {
-            body { padding: 16px 12px; }
-            .main-container { padding: 28px 18px 24px; border-radius: 24px; }
-            .main-container::before { font-size: 22px; padding: 0 12px; top: -12px; }
-            .main-container::after { left: 16px; right: 16px; }
-            .brand .title { font-size: 22px; letter-spacing: 2px; }
-            .brand .logo { font-size: 34px; }
-            .brand .title .sub { font-size: 12px; }
-            .header { flex-direction: column; align-items: stretch; gap: 8px; }
-            .header-actions { justify-content: flex-end; }
-            .header-actions button { font-size: 13px; padding: 4px 14px; }
-            .card { padding: 16px 18px 18px; }
-            .card .card-title { font-size: 16px; }
-            .card p, .card li { font-size: 14px; }
-            .greeting-section .quote { font-size: 14px; }
-            .download-btn { font-size: 14px; padding: 8px 20px; }
-            .footer { flex-direction: column; align-items: center; text-align: center; gap: 8px; }
-            .footer .footer-links { flex-wrap: wrap; justify-content: center; gap: 12px; }
+        /* ============ 响应式 ============ */
+        @media (max-width: 900px) {
+            .chapter-nav { right: 10px; gap: 12px; }
+            .nav-label { display: none; }
+            .ghost-num { opacity: 0.5; }
+        }
+
+        @media (max-width: 760px) {
+            /* 小屏关闭强制吸附，改为自然滚动 */
+            html { scroll-snap-type: none; }
+            .chapter { min-height: auto; padding: 72px 20px 56px; }
+            .hero { min-height: 100vh; }
+            .header-actions button { font-size: 11px; padding: 6px 14px; }
+            .brand .title { letter-spacing: 4px; }
+            .brand .title .sub { display: block; margin: 6px 0 0; }
+            .card { padding: 17px 17px 18px; }
+            .card .card-title { font-size: 12.5px; letter-spacing: 2px; }
+            .card p, .card li { font-size: 13px; }
+            .download-btn { font-size: 12px; padding: 8px 18px; }
+            .footer { flex-direction: column; align-items: flex-start; gap: 12px; }
+            .toast-container { bottom: 16px; right: 16px; left: 16px; }
+            .toast { font-size: 12px; }
         }
 
         @media (max-width: 420px) {
-            .main-container { padding: 20px 12px 18px; }
-            .brand .title { font-size: 18px; }
-            .brand .logo { font-size: 28px; }
-            .card .card-title { font-size: 14px; }
-            .card p, .card li { font-size: 13px; }
-            .greeting-section .quote { font-size: 13px; }
+            .brand .title { font-size: 26px; }
+            .chapter-name { letter-spacing: 2px; }
+        }
+
+        /* 尊重系统"减少动态效果"偏好 */
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; scroll-snap-type: none; }
+            .chapter-inner > *, .chapter .card {
+                opacity: 1 !important;
+                transform: none !important;
+                transition: none !important;
+            }
+            .brand .logo { animation: none; }
         }
     </style>
 </head>
@@ -551,7 +798,7 @@
 ║     ██║ █╗ ██║█████╗  ██╔██╗ ██║                         ║
 ║     ██║███╗██║██╔══╝  ██║╚██╗██║                         ║
 ║     ╚███╔███╔╝███████╗██║ ╚████║                         ║
-║      ╚══╝╚══╝ ╚══════╝╚═╝  ╚═══╝                         ║       
+║      ╚══╝╚══╝ ╚══════╝╚═╝  ╚═══╝                         ║
 ║     ██████╗ ███████╗███╗   ██╗ ██████╗                   ║
 ║     ██╔══██╗██╔════╝████╗  ██║██╔════╝                   ║
 ║     ██║  ██║█████╗  ██╔██╗ ██║██║  ███╗                  ║
@@ -559,284 +806,362 @@
 ║     ██████╔╝███████╗██║ ╚████║╚██████╔╝                  ║
 ║     ╚═════╝ ╚══════╝╚═╝  ╚═══╝ ╚═════╝                   ║
 ║                                                          ║
-║                      ★  文 燈 ！ ★                      ║
-║                     恭喜你發現彩蛋！                      ║
+║                  ★  文 燈 ！ ★                          ║
+║                 恭喜你發現彩蛋！                          ║
 ╚══════════════════════════════════════════════════════════╝
 -->
 <body>
 
-    <div class="main-container">
+    <!-- 顶部滚动进度 -->
+    <div class="scroll-progress"><div class="scroll-progress-bar" id="progressBar"></div></div>
 
-        <div class="header">
-            <div class="brand">
-                <span class="logo">🪔</span>
-                <span class="title">文燈<span class="sub">· 官方</span></span>
-            </div>
-            <div class="header-actions">
-                <button onclick="window.open('https://d0507.wordpress.com/','_blank')">📰 部落格</button>
-                <button onclick="window.open('https://d0507.wordpress.com/about/','_blank')">📜 關於</button>
-                <button onclick="toggleTheme()" id="headerThemeBtn">🌙</button>
-            </div>
-        </div>
+    <!-- 环境光晕 -->
+    <div class="ambient-glow one"></div>
+    <div class="ambient-glow two"></div>
 
-        <div class="greeting-section">
-            <div class="quote">
-                “ <span class="highlight">文燈</span>，一名夢想成為達芬奇式學者的中國學生。
-                愛黨愛國愛人民，熱愛自然，熱衷環境保護。
-                牢記「自力更生」，努力擺脫對外部勢力的依賴。
-                更喜歡開源且本地優先的軟體。”
-            </div>
-            <div class="meta">
-                <span>🕊️ 儲藏 · 聯結 · 激發 · 創造 · 到達</span>
-                <span class="time-display" id="timeDisplay">——</span>
-            </div>
-        </div>
+    <!-- 右侧章节导航 -->
+    <nav class="chapter-nav" id="chapterNav" aria-label="章節導航">
+        <a class="nav-dot active" href="#ch-0" data-ch="ch-0"><span class="nav-label">序章</span></a>
+        <a class="nav-dot" href="#ch-1" data-ch="ch-1"><span class="nav-label">關於</span></a>
+        <a class="nav-dot" href="#ch-2" data-ch="ch-2"><span class="nav-label">瀏覽器</span></a>
+        <a class="nav-dot" href="#ch-3" data-ch="ch-3"><span class="nav-label">創作</span></a>
+        <a class="nav-dot" href="#ch-4" data-ch="ch-4"><span class="nav-label">管理</span></a>
+        <a class="nav-dot" href="#ch-5" data-ch="ch-5"><span class="nav-label">探索</span></a>
+        <a class="nav-dot" href="#ch-6" data-ch="ch-6"><span class="nav-label">連結</span></a>
+        <a class="nav-dot" href="#ch-7" data-ch="ch-7"><span class="nav-label">終章</span></a>
+    </nav>
 
-        <div class="content-grid">
+    <main>
 
-            <div class="card">
-                <div class="card-title">
-                    <span class="title-icon">🌐</span> 文燈瀏覽器經典版 2
+        <!-- ============ 序章 · HERO ============ -->
+        <section class="chapter hero is-active" id="ch-0">
+            <div class="chapter-inner">
+                <div class="hero-top">
+                    <a class="brand" href="https://wendengbon.github.io" target="_blank" rel="noopener">
+                        <span class="logo">🪔</span>
+                        <span class="title">文燈<span class="sub">// 官方</span></span>
+                    </a>
+                    <div class="header-actions">
+                        <button onclick="window.open('https://d0507.wordpress.com/','_blank')">部落格</button>
+                        <button onclick="window.open('https://d0507.wordpress.com/about/','_blank')">關於</button>
+                        <button onclick="toggleTheme()" id="headerThemeBtn">🌙</button>
+                    </div>
                 </div>
-                <p>
-                    嗚哈哈哈哈哈！這就是瘋狂毛貓燈的 <strong>文燈瀏覽器經典版 2</strong>！！！
-                    有沒有驚艷到？現代窗口套經典窗口，風雨無阻保護經典 UI！
-                    雙指縮放變內窗大小，極少儲存流暢我最棒！
-                </p>
-                <div class="highlight-box">
-                    “ Modern window covers for classic windows, protecting the classic UI from wind and rain! Zoom with two fingers to change the inner window size, minimal storage, smooth performance, I’m the best! ”
-                </div>
-				<div style="margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
-					<a class="download-btn" href="https://github.com/WendengBon/WendengBrowserClassic2/releases/download/v1.0.0/WendengBrowserClassic2Publish.zip" target="_blank">
-						⬇️ 立即下載（GitHub 直連）
-					</a>
-					<a class="download-btn" href="https://pan.baidu.com/s/1Mx1KqD57Trs7oY-9J6A2jw?pwd=pcy2" target="_blank" style="background: linear-gradient(135deg, #6a7a8a, #4a5a6a);">
-						⬇️ 百度網盤（備用）
-					</a>
-					<span class="badge">🔑 pcy2</span>
-				</div>                <p style="margin-top: 12px; font-size: 13px; color: rgba(180, 200, 230, 0.35);">
-                    💡 喜歡嗎？歡迎在下方打分喵～
-                </p>
-            </div>
 
-            <div class="card">
-                <div class="card-title">
-                    <span class="title-icon">🪔</span> 關於文燈
-                </div>
-                <ul>
-                    <li>夢想成為達芬奇式學者的中國學生</li>
-                    <li>愛黨愛國愛人民的新時代青年</li>
-                    <li>熱愛自然，熱衷環境保護</li>
-                    <li>牢記毛澤東「自力更生」的教導</li>
-                    <li>更喜歡開源且本地優先的軟體</li>
-                    <li>有一個 <strong>神秘計劃</strong>（保密㊙️）</li>
-                </ul>
-                <div style="margin-top: 12px; padding: 10px 14px; background: rgba(20, 50, 100, 0.06); border-radius: 12px; border: 1px solid rgba(245, 239, 232, 0.08);">
-                    <p style="font-size: 14px; margin: 0; color: #b0c8e8;">
-                        🔍 <em>「文燈進行採集，保存文化與科學技術。對世界上的神奇事件進行研究，並且已經獲得一些結果。」</em>
-                    </p>
+                <p class="hero-kicker">// Prologue · 序章</p>
+
+                <div class="greeting-section">
+                    <div class="quote">
+                        “ <span class="highlight">文燈</span>，一名夢想成為達芬奇式學者的中國學生。
+                        愛黨愛國愛人民，熱愛自然，熱衷環境保護。
+                        牢記「自力更生」，努力擺脫對外部勢力的依賴。
+                        更喜歡開源且本地優先的軟體。”
+                    </div>
+                    <div class="meta">
+                        <span>儲藏 · 聯結 · 激發 · 創造 · 到達</span>
+                        <span class="time-display" id="timeDisplay">——</span>
+                    </div>
                 </div>
             </div>
+        </section>
 
-            <div class="card full-width" style="grid-column: 1 / -1; margin-top: 20px;">
-                <div class="card-title">
-                    <span class="title-icon">🕯️</span> 浮光 · 書齋 · 計時器
+        <!-- ============ 01 · 關於文燈 ============ -->
+        <section class="chapter" id="ch-1">
+            <span class="ghost-num" aria-hidden="true">01</span>
+            <div class="chapter-inner">
+                <div class="chapter-head">
+                    <span class="chapter-index">Chapter 01</span>
+                    <h2 class="chapter-name">關於文燈</h2>
+                    <span class="chapter-desc">// ABOUT</span>
                 </div>
-                <div style="display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center;">
-                    <div style="flex: 2; min-width: 200px;">
-                        <p style="color: #c8d8f0; line-height: 1.7; margin-bottom: 8px;">
-                            一盏油灯，一方書齋。以「文燈 · 浮光」为意象設計的<strong>專注計時器</strong>，
-                            融合正計時與倒計時功能，陪伴您在書齋中度過每一段靜謐時光。
+
+                <div class="content-grid">
+                    <div class="card">
+                        <div class="card-title">身份與信條</div>
+                        <ul>
+                            <li>夢想成為達芬奇式學者的中國學生</li>
+                            <li>愛黨愛國愛人民的新時代青年</li>
+                            <li>熱愛自然，熱衷環境保護</li>
+                            <li>牢記毛澤東「自力更生」的教導</li>
+                            <li>更喜歡開源且本地優先的軟體</li>
+                            <li>有一個 <strong>神秘計劃</strong>（保密）</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">我們在做什麼</div>
+                        <p>
+                            文燈進行採集，保存文化與科學技術。
+                            對世界上的神奇事件進行研究，並且已經獲得一些結果。
                         </p>
-                        <div style="display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 13px; color: rgba(180, 200, 230, 0.5);">
-                            <span>⏳ 正計時 / 倒計時</span>
-                            <span>·</span>
-                            <span>⚡ 一鍵預設</span>
-                            <span>·</span>
-                            <span>🪔 燈火提醒</span>
-							<span>·</span>
-                            <span>⏳ 自定義時長</span>
+                        <div class="info-panel">
+                            <p>「儲藏、聯結、激發、創造、到達」——這是文燈的行動綱領。</p>
                         </div>
                     </div>
-                    <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; flex-shrink: 0;">
-                        <a href="https://wendengbon.github.io/light.html" target="_blank" class="download-btn" style="background: linear-gradient(135deg, #4a8cff, #2a6adf); padding: 8px 24px; font-size: 15px;">
-                            🕯️ 前往 浮光 · 書齋 · 計時器
-                        </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ 02 · 文燈瀏覽器經典版 2 ============ -->
+        <section class="chapter" id="ch-2">
+            <span class="ghost-num" aria-hidden="true">02</span>
+            <div class="chapter-inner">
+                <div class="chapter-head">
+                    <span class="chapter-index">Chapter 02</span>
+                    <h2 class="chapter-name">文燈瀏覽器經典版 2</h2>
+                    <span class="chapter-desc">// FLAGSHIP</span>
+                </div>
+
+                <div class="content-grid">
+                    <div class="card full-width">
+                        <div class="card-title">旗艦作品</div>
+                        <p>
+                            嗚哈哈哈哈哈！這就是瘋狂毛貓燈的 <strong>文燈瀏覽器經典版 2</strong>！！！
+                            有沒有驚艷到？現代窗口套經典窗口，風雨無阻保護經典 UI！
+                            雙指縮放變內窗大小，極少儲存流暢我最棒！
+                        </p>
+                        <div class="highlight-box">
+                            “ Modern window covers for classic windows, protecting the classic UI from wind and rain! Zoom with two fingers to change the inner window size, minimal storage, smooth performance, I’m the best! ”
+                        </div>
+                        <div style="margin-top: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+                            <a class="download-btn" href="https://github.com/WendengBon/WendengBrowserClassic2/releases/download/v1.0.0/WendengBrowserClassic2Publish.zip" target="_blank">
+                                立即下載
+                            </a>
+                            <a class="download-btn dark" href="https://pan.baidu.com/s/1Mx1KqD57Trs7oY-9J6A2jw?pwd=pcy2" target="_blank">
+                                百度網盤
+                            </a>
+                            <span class="badge">密碼 pcy2</span>
+                        </div>
+                        <p style="margin-top: 14px; font-size: 12px; color: var(--text-dim); font-style: italic; letter-spacing: 1px;">
+                            // 喜歡嗎？歡迎在下方打分喵～
+                        </p>
                     </div>
                 </div>
             </div>
-            <!-- ===== 文燈 · 線上編輯器 ===== -->
-            <div class="card full-width" style="grid-column: 1 / -1; margin-top: 20px;">
-                <div class="card-title">
-                    <span class="title-icon">✏️</span> 文燈 · 線上編輯器
+        </section>
+
+        <!-- ============ 03 · 工具箱 · 創作 ============ -->
+        <section class="chapter" id="ch-3">
+            <span class="ghost-num" aria-hidden="true">03</span>
+            <div class="chapter-inner">
+                <div class="chapter-head">
+                    <span class="chapter-index">Chapter 03</span>
+                    <h2 class="chapter-name">工具箱 · 創作</h2>
+                    <span class="chapter-desc">// TOOLKIT · CREATE</span>
                 </div>
-                <div style="display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center;">
-                    <div style="flex: 2; min-width: 200px;">
-                        <p style="color: #c8d8f0; line-height: 1.7; margin-bottom: 8px;">
-                            一個輕量、本地優先的<strong>網頁編輯器</strong>。
-                            支援開啟 HTML、純文字、程式碼等多種檔案，並可儲存至本機。
-                            無需網路，隨時隨地編輯您的文件。
-                        </p>
-                        <div style="display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 13px; color: rgba(180, 200, 230, 0.5);">
-                            <span>📂 開啟檔案</span>
-                            <span>·</span>
-                            <span>💾 儲存至本機</span>
-                            <span>·</span>
-                            <span>⌨️ 語法高亮</span>
-                            <span>·</span>
-                            <span>🖱️ 拖曳支援</span>
+
+                <div class="content-grid">
+                    <div class="card full-width">
+                        <div class="card-title">浮光 · 書齋 · 計時器</div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center;">
+                            <div style="flex: 2; min-width: 200px;">
+                                <p>
+                                    一盏油灯，一方書齋。以「文燈 · 浮光」为意象設計的<strong>專注計時器</strong>，
+                                    融合正計時與倒計時功能，陪伴您在書齋中度過每一段靜謐時光。
+                                </p>
+                                <div class="feature-row">
+                                    <span>正計時 / 倒計時</span>
+                                    <span class="sep">·</span>
+                                    <span>一鍵預設</span>
+                                    <span class="sep">·</span>
+                                    <span>燈火提醒</span>
+                                    <span class="sep">·</span>
+                                    <span>自定義時長</span>
+                                </div>
+                            </div>
+                            <a href="https://wendengbon.github.io/light.html" target="_blank" class="download-btn">前往計時器</a>
                         </div>
                     </div>
-                    <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; flex-shrink: 0;">
-                        <a href="https://wendengbon.github.io/editor.html" class="download-btn" style="background: linear-gradient(135deg, #4a8cff, #2a6adf); padding: 8px 24px; font-size: 15px;">
-                            ✏️ 前往 線上編輯器
-                        </a>
+
+                    <div class="card full-width">
+                        <div class="card-title">文燈 · 線上編輯器</div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center;">
+                            <div style="flex: 2; min-width: 200px;">
+                                <p>
+                                    一個輕量、本地優先的<strong>網頁編輯器</strong>。
+                                    支援開啟 HTML、純文字、程式碼等多種檔案，並可儲存至本機。
+                                    無需網路，隨時隨地編輯您的文件。
+                                </p>
+                                <div class="feature-row">
+                                    <span>開啟檔案</span>
+                                    <span class="sep">·</span>
+                                    <span>儲存至本機</span>
+                                    <span class="sep">·</span>
+                                    <span>語法高亮</span>
+                                    <span class="sep">·</span>
+                                    <span>拖曳支援</span>
+                                </div>
+                            </div>
+                            <a href="https://wendengbon.github.io/editor.html" class="download-btn">前往編輯器</a>
+                        </div>
                     </div>
                 </div>
             </div>
-			<div class="card full-width" style="grid-column: 1 / -1; margin-top: 20px;">
-    			<div class="card-title">
-        			<span class="title-icon">📐</span> 文燈 · CAD 看圖器
-    			</div>
-    			<div style="display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center;">
-        			<div style="flex: 2; min-width: 200px;">
-            			<p style="color: #c8d8f0; line-height: 1.7;">
-                			輕量級網頁 CAD 繪圖工具，支援直線、圓、矩形、文字，縮放平移，選取移動刪除，儲存 JSON 與匯出 SVG。
-            			</p>
-        			</div>
-        			<a href="cad.html" class="download-btn" style="padding: 8px 24px; font-size: 15px;">
-            			📐 前往 CAD 看圖器
-        			</a>
-    			</div>
-			</div>
-			<div class="card full-width" style="grid-column: 1 / -1; margin-top: 20px;">
-				<div class="card-title">
-					<span class="title-icon">📚</span> 文燈 · 書櫃
-				</div>
-				<div style="display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center;">
-					<div style="flex: 2; min-width: 200px;">
-						<p style="color: #c8d8f0; line-height: 1.7;">
-							個人藏書管理，本機儲存。記錄每本書的閱讀狀態、評分與心得，構建屬於自己的書香世界。
-						</p>
-						<div style="display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 13px; color: rgba(180, 200, 230, 0.5); margin-top: 6px;">
-							<span>📖 新增藏書</span>
-							<span>·</span>
-							<span>⭐ 評分</span>
-							<span>·</span>
-							<span>📤 匯出／匯入</span>
-							<span>·</span>
-							<span>🔍 搜尋篩選</span>
-						</div>
-					</div>
-					<a href="bookshelf.html" class="download-btn" style="padding: 8px 24px; font-size: 15px;">
-						📚 前往 書櫃
-					</a>
-				</div>
-			</div>
-			<div class="card full-width" style="grid-column: 1 / -1; margin-top: 20px;">
-    			<div class="card-title">
-        			<span class="title-icon">✅</span> 文燈 · 清單
-    			</div>
-    			<div style="display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center;">
-        			<div style="flex: 2; min-width: 200px;">
-            			<p style="color: #c8d8f0; line-height: 1.7;">
-                			輕量、本機的<strong>待辦清單</strong>工具。快速記錄每日任務，追蹤完成進度，讓生活與工作更有條理。
-            			</p>
-            			<div style="display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 13px; color: rgba(180, 200, 230, 0.5); margin-top: 6px;">
-                			<span>📝 新增任務</span>
-                			<span>·</span>
-                			<span>✅ 標記完成</span>
-                			<span>·</span>
-                			<span>🗑️ 刪除項目</span>
-                			<span>·</span>
-                			<span>💾 本機儲存</span>
-            			</div>
-        			</div>
-        			<a href="https://wendengbon.github.io/todo.html" class="download-btn" style="padding: 8px 24px; font-size: 15px;">
-            			✅ 前往 文燈 · 清單
-        			</a>
-    			</div>
-			</div>
-            <div class="card full-width" style="grid-column: 1 / -1;">
-                <div class="card-title">
-                    <span class="title-icon">📜</span> 探索更多
+        </section>
+
+        <!-- ============ 04 · 工具箱 · 管理 ============ -->
+        <section class="chapter" id="ch-4">
+            <span class="ghost-num" aria-hidden="true">04</span>
+            <div class="chapter-inner">
+                <div class="chapter-head">
+                    <span class="chapter-index">Chapter 04</span>
+                    <h2 class="chapter-name">工具箱 · 管理</h2>
+                    <span class="chapter-desc">// TOOLKIT · MANAGE</span>
                 </div>
-                <div style="display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: space-between; align-items: center;">
-                    <div style="display: flex; flex-wrap: wrap; gap: 12px 24px;">
-                        <a href="https://d0507.wordpress.com/" target="_blank" style="color: #8ab8ff; text-decoration: none; border-bottom: 1px dotted rgba(245, 239, 232, 0.25);">📰 文燈部落格</a>
-                        <a href="https://d0507.wordpress.com/about/" target="_blank" style="color: #8ab8ff; text-decoration: none; border-bottom: 1px dotted rgba(245, 239, 232, 0.25);">📜 關於頁面</a>
-                        <a href="https://d0507.wordpress.com/2026/05/03/%e6%96%87%e7%87%88%e6%b5%8f%e8%a7%88%e5%99%a8%e7%bb%8f%e5%85%b8%e7%89%882-wendeng-browser-classic-2/" target="_blank" style="color: #8ab8ff; text-decoration: none; border-bottom: 1px dotted rgba(245, 239, 232, 0.25);">📦 瀏覽器頁面</a>
+
+                <div class="content-grid">
+                    <div class="card">
+                        <div class="card-title">CAD 看圖器</div>
+                        <p>
+                            輕量級網頁 CAD 繪圖工具，支援直線、圓、矩形、文字，縮放平移，選取移動刪除，儲存 JSON 與匯出 SVG。
+                        </p>
+                        <div style="margin-top: 14px;">
+                            <a href="cad.html" class="download-btn">前往 CAD 看圖器</a>
+                        </div>
                     </div>
-                    <span style="font-size: 13px; color: rgba(180, 200, 230, 0.25);">🪔 文燈 · 深藍水晶</span>
-                </div>
-            </div>
-        </div>
-            <div class="card full-width" style="grid-column: 1 / -1; margin-top: 28px;">
-                <div class="card-title">
-                    <span class="title-icon">🐙</span> GitHub 开源项目
-                </div>
-                <div style="display: flex; flex-wrap: wrap; gap: 20px 40px;">
-                    <a href="https://github.com/WendengBon/WendengBon.github.io" target="_blank" style="color: #8ab8ff; text-decoration: none; border-bottom: 1px dotted rgba(245,239,232,0.2);">
-                        📄 WendengBon.github.io — 文燈之GITHUB新網站
-                    </a>
-                    <a href="https://github.com/WendengBon/WendengBrowserClassic2" target="_blank" style="color: #8ab8ff; text-decoration: none; border-bottom: 1px dotted rgba(245,239,232,0.2);">
-                        🌐 WendengBrowserClassic2 — 文燈瀏覽器經典版二：2000
-                    </a>
-                    <a href="https://github.com/WendengBon" target="_blank" style="color: #8ab8ff; text-decoration: none; border-bottom: 1px dotted rgba(245,239,232,0.2);">
-                        🏠 访问 GitHub 主页 →
-                    </a>
-                </div>
-            </div>
 
-            <div class="card full-width" style="grid-column: 1 / -1; margin-top: 28px;">
-                <div class="card-title">
-                    <span class="title-icon">📡</span> 社交平台
-                </div>
-                <div style="display: flex; flex-wrap: wrap; gap: 16px 28px;">
-                    <a href="https://d0507.wordpress.com" target="_blank" style="color: #8ab8ff; text-decoration: none; border-bottom: 1px dotted rgba(245,239,232,0.2);">📰 WordPress</a>
-                    <a href="https://space.bilibili.com/3493289479112803" target="_blank" style="color: #8ab8ff; text-decoration: none; border-bottom: 1px dotted rgba(245,239,232,0.2);">📺 B站</a>
-                    <a href="https://www.xiaohongshu.com/user/profile/645b9ba0000000001400efd5" target="_blank" style="color: #8ab8ff; text-decoration: none; border-bottom: 1px dotted rgba(245,239,232,0.2);">📕 小红书</a>
-                    <a href="http://weixin.qq.com/r/mp/fiMLEwLE5F_brUZw93Zs" target="_blank" style="color: #8ab8ff; text-decoration: none; border-bottom: 1px dotted rgba(245,239,232,0.2);">💬 微信</a>
-                    <a href="https://github.com/WendengBon" target="_blank" style="color: #8ab8ff; text-decoration: none; border-bottom: 1px dotted rgba(245,239,232,0.2);">🐙 GitHub</a>
-                </div>
-            </div>
+                    <div class="card">
+                        <div class="card-title">文燈 · 書櫃</div>
+                        <p>
+                            個人藏書管理，本機儲存。記錄每本書的閱讀狀態、評分與心得，構建屬於自己的書香世界。
+                        </p>
+                        <div class="feature-row">
+                            <span>新增藏書</span>
+                            <span class="sep">·</span>
+                            <span>評分</span>
+                            <span class="sep">·</span>
+                            <span>匯出／匯入</span>
+                            <span class="sep">·</span>
+                            <span>搜尋篩選</span>
+                        </div>
+                        <div style="margin-top: 14px;">
+                            <a href="bookshelf.html" class="download-btn">前往 書櫃</a>
+                        </div>
+                    </div>
 
-        <div class="footer">
-            <div class="footer-links">
-                <span>© 2026 文燈</span>
-                <a href="https://d0507.wordpress.com/" target="_blank">WordPress</a>
-                <a href="#" onclick="showToast('info','🪔 文燈官方首頁 · 深藍水晶主題')">關於本站</a>
+                    <div class="card full-width">
+                        <div class="card-title">文燈 · 清單</div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center;">
+                            <div style="flex: 2; min-width: 200px;">
+                                <p>
+                                    輕量、本機的<strong>待辦清單</strong>工具。快速記錄每日任務，追蹤完成進度，讓生活與工作更有條理。
+                                </p>
+                                <div class="feature-row">
+                                    <span>新增任務</span>
+                                    <span class="sep">·</span>
+                                    <span>標記完成</span>
+                                    <span class="sep">·</span>
+                                    <span>刪除項目</span>
+                                    <span class="sep">·</span>
+                                    <span>本機儲存</span>
+                                </div>
+                            </div>
+                            <a href="https://wendengbon.github.io/todo.html" class="download-btn">前往 清單</a>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div style="display: flex; align-items: center; gap: 8px;">
-                <span style="font-size: 13px;">✨ 古典 · 現代</span>
-                <button class="theme-toggle" onclick="toggleTheme()" id="footerThemeBtn" title="切換主題">🌙</button>
-            </div>
-        </div>
+        </section>
 
-    </div>
+        <!-- ============ 05 · 探索更多 ============ -->
+        <section class="chapter" id="ch-5">
+            <span class="ghost-num" aria-hidden="true">05</span>
+            <div class="chapter-inner">
+                <div class="chapter-head">
+                    <span class="chapter-index">Chapter 05</span>
+                    <h2 class="chapter-name">探索更多</h2>
+                    <span class="chapter-desc">// EXPLORE</span>
+                </div>
+
+                <div class="content-grid">
+                    <div class="card full-width">
+                        <div class="card-title">延伸閱讀</div>
+                        <div class="link-row">
+                            <a class="text-link" href="https://d0507.wordpress.com/" target="_blank">文燈部落格</a>
+                            <a class="text-link" href="https://d0507.wordpress.com/about/" target="_blank">關於頁面</a>
+                            <a class="text-link" href="https://d0507.wordpress.com/2026/05/03/%e6%96%87%e7%87%88%e6%b5%8f%e8%a7%88%e5%99%a8%e7%bb%8f%e5%85%b8%e7%89%882-wendeng-browser-classic-2/" target="_blank">瀏覽器頁面</a>
+                        </div>
+                        <p style="margin-top: 22px; font-size: 12px; color: var(--text-dim); letter-spacing: 1.5px; text-transform: uppercase; font-style: italic;">
+                            // WEN DENG · NIGHT CITY
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ 06 · 開源與連結 ============ -->
+        <section class="chapter" id="ch-6">
+            <span class="ghost-num" aria-hidden="true">06</span>
+            <div class="chapter-inner">
+                <div class="chapter-head">
+                    <span class="chapter-index">Chapter 06</span>
+                    <h2 class="chapter-name">開源與連結</h2>
+                    <span class="chapter-desc">// OPEN SOURCE & SOCIAL</span>
+                </div>
+
+                <div class="content-grid">
+                    <div class="card full-width">
+                        <div class="card-title">GitHub 开源项目</div>
+                        <div class="link-row">
+                            <a class="text-link" href="https://github.com/WendengBon/WendengBon.github.io" target="_blank">
+                                WendengBon.github.io — 文燈之 GitHub 新網站
+                            </a>
+                            <a class="text-link" href="https://github.com/WendengBon/WendengBrowserClassic2" target="_blank">
+                                WendengBrowserClassic2 — 文燈瀏覽器經典版二：2000
+                            </a>
+                            <a class="text-link" href="https://github.com/WendengBon" target="_blank">
+                                访问 GitHub 主页 →
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="card full-width">
+                        <div class="card-title">社交平台</div>
+                        <div class="link-row">
+                            <a class="text-link" href="https://d0507.wordpress.com" target="_blank">WordPress</a>
+                            <a class="text-link" href="https://space.bilibili.com/3493289479112803" target="_blank">B站</a>
+                            <a class="text-link" href="https://www.xiaohongshu.com/user/profile/645b9ba0000000001400efd5" target="_blank">小红书</a>
+                            <a class="text-link" href="http://weixin.qq.com/r/mp/fiMLEwLE5F_brUZw93Zs" target="_blank">微信</a>
+                            <a class="text-link" href="https://github.com/WendengBon" target="_blank">GitHub</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ 07 · 終章 ============ -->
+        <section class="chapter end" id="ch-7">
+            <span class="ghost-num" aria-hidden="true">07</span>
+            <div class="chapter-inner">
+                <div class="chapter-head">
+                    <span class="chapter-index">Chapter 07</span>
+                    <h2 class="chapter-name">終章</h2>
+                    <span class="chapter-desc">// END OF TRANSMISSION</span>
+                </div>
+
+                <div class="end-mark">文燈 · 深藍水晶</div>
+
+                <div class="footer">
+                    <div class="footer-links">
+                        <span>© 2026 文燈</span>
+                        <a href="https://d0507.wordpress.com/" target="_blank">WordPress</a>
+                        <a href="#" onclick="showToast('info','文燈官方首頁 // NIGHT CITY EDITION'); return false;">關於本站</a>
+                        <a href="#ch-0" data-scroll-top>↑ 回到序章</a>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 12px;">古典 · 現代</span>
+                        <button class="theme-toggle" onclick="toggleTheme()" id="footerThemeBtn" title="切換主題">🌙</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
 
     <div class="toast-container" id="toastContainer"></div>
 
     <script>
-        function getDailyWallpaper() {
-            const now = new Date();
-            const seed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
-            const images = [
-                'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80',
-                'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1920&q=80',
-                'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1920&q=80',
-                'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1920&q=80',
-                'https://images.unsplash.com/photo-1518173946687-a36f968f7f6a?w=1920&q=80',
-                'https://images.unsplash.com/photo-1505144808419-1957a94ca61e?w=1920&q=80',
-                'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1920&q=80'
-            ];
-            return images[seed % images.length];
-        }
-
-        function setWallpaper() {
-            document.body.style.backgroundImage = 'url("' + getDailyWallpaper() + '")';
-        }
-
+        /* ============ 主题 ============ */
         const State = {
             darkMode: localStorage.getItem('wdTheme') === 'dark'
         };
@@ -854,9 +1179,10 @@
         function toggleTheme() {
             State.darkMode = !State.darkMode;
             applyTheme();
-            showToast('info', State.darkMode ? '🌙 深色模式' : '☀️ 淺色模式');
+            showToast('info', State.darkMode ? 'NIGHT MODE' : 'DAY MODE');
         }
 
+        /* ============ 时钟 ============ */
         function updateClock() {
             const now = new Date();
             const h = String(now.getHours()).padStart(2, '0');
@@ -866,6 +1192,7 @@
             if (el) el.textContent = h + ':' + m + ':' + s;
         }
 
+        /* ============ Toast ============ */
         function showToast(type, msg, duration) {
             duration = duration || 2600;
             const container = document.getElementById('toastContainer');
@@ -880,18 +1207,83 @@
             }, duration);
         }
 
-        setWallpaper();
+        /* ============ 章节入场 ============ */
+        const chapters = Array.from(document.querySelectorAll('.chapter'));
+        const navDots = Array.from(document.querySelectorAll('.nav-dot'));
+
+        if ('IntersectionObserver' in window) {
+            // 入场动画：进入视口即激活
+            const revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) entry.target.classList.add('is-active');
+                });
+            }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+            chapters.forEach(ch => revealObserver.observe(ch));
+
+            // 导航高亮：用「视口中部窄带」判断当前章节，准确且不抖动
+            const navObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) setActiveNav(entry.target.id);
+                });
+            }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+            chapters.forEach(ch => navObserver.observe(ch));
+        } else {
+            chapters.forEach(ch => ch.classList.add('is-active'));
+        }
+
+        function setActiveNav(id) {
+            navDots.forEach(dot => {
+                dot.classList.toggle('active', dot.dataset.ch === id);
+            });
+        }
+
+        /* ============ 进度条 ============ */
+        let ticking = false;
+        function onScroll() {
+            const vh = window.innerHeight;
+            const docH = document.documentElement.scrollHeight - vh;
+            const p = docH > 0 ? Math.min(1, Math.max(0, window.scrollY / docH)) : 0;
+            const bar = document.getElementById('progressBar');
+            if (bar) bar.style.transform = 'scaleX(' + p + ')';
+            ticking = false;
+        }
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                window.requestAnimationFrame(onScroll);
+                ticking = true;
+            }
+        }, { passive: true });
+        window.addEventListener('resize', onScroll);
+
+        /* ============ 导航点击平滑跳转 ============ */
+        navDots.forEach(dot => {
+            dot.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = document.getElementById(dot.dataset.ch);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // 終章「回到序章」
+        document.querySelectorAll('[data-scroll-top]').forEach(a => {
+            a.addEventListener('click', (e) => {
+                e.preventDefault();
+                const top = document.getElementById('ch-0');
+                if (top) top.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        /* ============ 初始化 ============ */
         applyTheme();
         updateClock();
         setInterval(updateClock, 1000);
-
-        const now = new Date();
-        const msToMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0) - now;
-        setTimeout(() => { setWallpaper(); }, msToMidnight + 1000);
+        onScroll();
 
         setTimeout(() => {
-            showToast('info', '🪔 文燈官方首頁 · 深藍水晶', 2200);
-        }, 400);
+            showToast('info', 'WEN DENG // CYBER EDITION', 2200);
+        }, 500);
     </script>
 
 </body>
