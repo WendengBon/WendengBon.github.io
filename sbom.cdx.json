@@ -1,0 +1,163 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:9d6f2a4e-0b7c-4f51-9a3e-7c2d8b1f6a05",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-05T13:20:00Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "manual-sbom-audit",
+          "version": "1.0.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "pkg:generic/wendengbon.github.io@2026.12.05",
+      "name": "WendengBon.github.io",
+      "version": "2026.12.05",
+      "description": "文燈 static website: homepage, bookshelf, checklist, editor, CAD viewer, focus timer, whiteboard.",
+      "licenses": [
+        {
+          "license": {
+            "id": "AGPL-3.0-or-later"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://wendengbon.github.io/"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/WendengBon/WendengBon.github.io"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "type": "file",
+      "bom-ref": "file:assets/cyber.css",
+      "name": "assets/cyber.css",
+      "licenses": [
+        {
+          "license": {
+            "id": "AGPL-3.0-or-later"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "distributed",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:assets/cyber.js",
+      "name": "assets/cyber.js",
+      "licenses": [
+        {
+          "license": {
+            "id": "AGPL-3.0-or-later"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "distributed",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:assets/wdt.js",
+      "name": "assets/wdt.js",
+      "licenses": [
+        {
+          "license": {
+            "id": "AGPL-3.0-or-later"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "distributed",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:assets/bg-dark.svg",
+      "name": "assets/bg-dark.svg",
+      "description": "Original dark NEON GRID background, dedicated to the public domain.",
+      "licenses": [
+        {
+          "license": {
+            "id": "CC0-1.0"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "distributed",
+          "value": "true"
+        },
+        {
+          "name": "asset-role",
+          "value": "background"
+        }
+      ]
+    },
+    {
+      "type": "file",
+      "bom-ref": "file:assets/bg-light.svg",
+      "name": "assets/bg-light.svg",
+      "description": "Original light SOFT HARBOR background, dedicated to the public domain.",
+      "licenses": [
+        {
+          "license": {
+            "id": "CC0-1.0"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "distributed",
+          "value": "true"
+        },
+        {
+          "name": "asset-role",
+          "value": "background"
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "asset:system-fonts-emoji",
+      "name": "System fonts and emoji",
+      "scope": "excluded",
+      "licenses": [
+        {
+          "license": {
+            "name": "LicenseRef-System-Assets"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "distributed",
+          "value": "false"
+        }
+      ]
+    }
+  ]
+}

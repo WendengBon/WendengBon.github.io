@@ -1,18 +1,54 @@
 <!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- Copyright (C) 2026 WendengBon -->
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0a0a10">
+    <meta name="theme-color" content="#050508">
     <title>文燈 · 官方首頁</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🪔%3C/text%3E%3C/svg%3E">
     <style>
         /* ============ 变量 ============ */
         :root {
-            --bg: #0a0a10;
-            --grid: rgba(0, 240, 255, 0.045);
-            --panel: rgba(8, 8, 14, 0.92);
-            --panel-soft: rgba(0, 240, 255, 0.03);
+            /* 淺色模式：接近 Claude Monet 壁紙的淺色玻璃感 */
+            --bg: #f2f4f9;
+            --grid: rgba(0, 100, 120, 0.10);
+            --panel: rgba(255, 255, 255, 0.82);
+            --panel-soft: rgba(0, 120, 140, 0.055);
+            --panel-flat: rgba(255, 255, 255, 0.66);
+            --card-bg: rgba(255, 255, 255, 0.62);
+            --card-bg-hover: rgba(255, 255, 255, 0.84);
+            --hero-bg: rgba(255, 255, 255, 0.68);
+            --well: rgba(17, 24, 39, 0.055);
+            --yellow: #7a5e00;
+            --cyan: #006b78;
+            --magenta: #a8002a;
+            --green: #0a6b3a;
+            --text: #141824;
+            --text-dim: #59617a;
+            --border: rgba(0, 107, 120, 0.30);
+            --border-strong: rgba(0, 107, 120, 0.62);
+            --font: "Rajdhani", "Chakra Petch", "Orbitron", "Arial Black", "Microsoft JhengHei", "PingFang SC", "Noto Sans SC", sans-serif;
+            /* 壁紙：淺色 = Claude Monet */
+            --wallpaper: url("assets/bg-light.svg");
+            --wallpaper-opacity: 0.92;
+            --wallpaper-tint: rgba(248, 250, 254, 0.3);
+            --wallpaper-mid: rgba(244, 247, 252, 0.16);
+            --wallpaper-edge: rgba(244, 247, 252, 0.4);
+            --wallpaper-filter: saturate(1.03) contrast(1.01);
+        }
+
+        body.dark-mode {
+            --bg: #050508;
+            --grid: rgba(252, 238, 10, 0.045);
+            --panel: rgba(3, 3, 6, 0.95);
+            --panel-soft: rgba(252, 238, 10, 0.02);
+            --panel-flat: rgba(3, 3, 6, 0.72);
+            --card-bg: rgba(6, 6, 10, 0.6);
+            --card-bg-hover: rgba(8, 8, 14, 0.85);
+            --hero-bg: rgba(252, 238, 10, 0.02);
+            --well: rgba(0, 0, 0, 0.34);
             --yellow: #fcee0a;
             --cyan: #00f0ff;
             --magenta: #ff003c;
@@ -21,14 +57,12 @@
             --text-dim: #7c8090;
             --border: rgba(0, 240, 255, 0.25);
             --border-strong: rgba(0, 240, 255, 0.55);
-            --font: "Rajdhani", "Chakra Petch", "Orbitron", "Arial Black", "Microsoft JhengHei", "PingFang SC", "Noto Sans SC", sans-serif;
-        }
-
-        body.dark-mode {
-            --bg: #050508;
-            --grid: rgba(252, 238, 10, 0.045);
-            --panel: rgba(3, 3, 6, 0.95);
-            --panel-soft: rgba(252, 238, 10, 0.02);
+            --wallpaper: url("assets/bg-dark.svg");
+            --wallpaper-opacity: 0.82;
+            --wallpaper-tint: rgba(4, 5, 10, 0.48);
+            --wallpaper-mid: rgba(4, 5, 10, 0.26);
+            --wallpaper-edge: rgba(4, 5, 10, 0.52);
+            --wallpaper-filter: saturate(1.15) contrast(1.06);
         }
 
         /* ============ 基础 ============ */
@@ -84,6 +118,31 @@
                 transparent 3px
             );
             opacity: 0.45;
+        }
+
+        /* 賽博朋克壁紙 — 疊在網格之上、CRT 掃描線之下 */
+        .wallpaper-layer {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background-image: var(--wallpaper);
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            opacity: var(--wallpaper-opacity);
+            filter: var(--wallpaper-filter);
+            transition: opacity 0.6s ease;
+        }
+
+        /* 暗化與霓虹染色，確保文字可讀 */
+        .wallpaper-layer::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(180deg, var(--wallpaper-tint) 0%, var(--wallpaper-mid) 45%, var(--wallpaper-tint) 100%),
+                radial-gradient(ellipse at 50% 50%, transparent 0%, var(--wallpaper-edge) 100%);
         }
 
         /* 环境光晕 */
@@ -213,7 +272,7 @@
             line-height: 0.8;
             letter-spacing: -0.04em;
             color: transparent;
-            -webkit-text-stroke: 1px rgba(0, 240, 255, 0.09);
+            -webkit-text-stroke: 1px rgba(0, 240, 255, 0.13);
             pointer-events: none;
             user-select: none;
             z-index: 0;
@@ -402,9 +461,11 @@
 
         .greeting-section {
             padding: 20px 24px;
-            background: var(--panel-soft);
+            background: var(--hero-bg);
             border: 1px solid rgba(0, 240, 255, 0.12);
             max-width: 920px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
         }
 
         .greeting-section .quote {
@@ -457,10 +518,12 @@
 
         /* ============ 卡片 ============ */
         .card {
-            background: rgba(6, 6, 10, 0.6);
+            background: var(--card-bg);
             border: 1px solid rgba(0, 240, 255, 0.20);
             padding: 20px 22px 22px;
             position: relative;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
         }
 
         .card::before {
@@ -487,7 +550,7 @@
         .card:hover {
             border-color: var(--border-strong);
             box-shadow: 0 0 40px rgba(0, 240, 255, 0.08);
-            background: rgba(8, 8, 14, 0.85);
+            background: var(--card-bg-hover);
         }
         .card:hover::before, .card:hover::after { width: 28px; height: 28px; }
 
@@ -724,7 +787,7 @@
         }
 
         .toast {
-            background: rgba(0, 0, 0, 0.92);
+            background: var(--panel);
             padding: 11px 24px;
             font-size: 13px;
             font-weight: 700;
@@ -789,6 +852,69 @@
             }
             .brand .logo { animation: none; }
         }
+
+        /* ============ 淺色模式微調 ============ */
+        body:not(.dark-mode)::after { opacity: 0.14; }
+
+        body:not(.dark-mode) .brand .title,
+        body:not(.dark-mode) .chapter-name,
+        body:not(.dark-mode) .end-mark {
+            text-shadow:
+                1px 0 0 rgba(168, 0, 42, 0.3),
+                -1px 0 0 rgba(0, 107, 120, 0.3);
+        }
+
+        body:not(.dark-mode) .brand:hover .title {
+            color: #2b2400;
+            text-shadow:
+                2px 0 0 rgba(168, 0, 42, 0.45),
+                -2px 0 0 rgba(0, 107, 120, 0.45);
+        }
+
+        body:not(.dark-mode) .chapter { border-bottom-color: rgba(0, 107, 120, 0.14); }
+        body:not(.dark-mode) .chapter-head { border-bottom-color: rgba(0, 107, 120, 0.24); }
+        body:not(.dark-mode) .ghost-num { -webkit-text-stroke-color: rgba(0, 107, 120, 0.16); }
+
+        body:not(.dark-mode) .card { border-color: rgba(0, 107, 120, 0.24); }
+        body:not(.dark-mode) .card:hover {
+            border-color: rgba(0, 107, 120, 0.42);
+            box-shadow: 0 14px 36px rgba(20, 24, 36, 0.14), 0 0 26px rgba(0, 107, 120, 0.06);
+        }
+        body:not(.dark-mode) .card .card-title { border-bottom-color: rgba(0, 107, 120, 0.18); }
+
+        body:not(.dark-mode) .greeting-section { border-color: rgba(0, 107, 120, 0.2); }
+        body:not(.dark-mode) .greeting-section .meta { border-top-color: rgba(0, 107, 120, 0.2); }
+        body:not(.dark-mode) .highlight-box {
+            background: rgba(0, 107, 120, 0.05);
+            border-color: rgba(0, 107, 120, 0.2);
+            color: var(--text);
+        }
+        body:not(.dark-mode) .info-panel {
+            background: rgba(122, 94, 0, 0.05);
+            border-color: rgba(122, 94, 0, 0.22);
+        }
+
+        body:not(.dark-mode) .nav-dot { border-color: rgba(0, 107, 120, 0.45); }
+        body:not(.dark-mode) .nav-dot:hover { border-color: var(--yellow); }
+        body:not(.dark-mode) .nav-dot.active {
+            border-color: var(--yellow);
+            box-shadow: 0 0 10px rgba(122, 94, 0, 0.35);
+        }
+        body:not(.dark-mode) .nav-dot.active::after { background: var(--yellow); }
+        body:not(.dark-mode) .nav-label { text-shadow: none; }
+
+        body:not(.dark-mode) .download-btn { color: #fff; }
+        body:not(.dark-mode) .download-btn:hover { color: #000; }
+        body:not(.dark-mode) .download-btn.dark { background: #1b1f2b; color: #eceef7; }
+        body:not(.dark-mode) .download-btn.dark:hover { background: #2a3040; color: #fff; }
+
+        body:not(.dark-mode) .header-actions button { background: rgba(255, 255, 255, 0.35); }
+        body:not(.dark-mode) .header-actions button:hover { color: #fff; }
+
+        body:not(.dark-mode) .footer .footer-links a { border-bottom-color: rgba(0, 107, 120, 0.28); }
+        body:not(.dark-mode) .footer .theme-toggle:hover { color: #fff; }
+        body:not(.dark-mode) .toast { box-shadow: 0 10px 30px rgba(20, 24, 36, 0.18); }
+        body:not(.dark-mode) .scroll-progress { background: rgba(0, 107, 120, 0.1); }
     </style>
 </head>
 	<!--
@@ -810,10 +936,23 @@
 ║                 恭喜你發現彩蛋！                          ║
 ╚══════════════════════════════════════════════════════════╝
 -->
-<body>
+<body class="dark-mode">
+
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('wdThemeMode') === 'light') {
+                    document.body.classList.remove('dark-mode');
+                }
+            } catch (e) { /* storage unavailable: keep dark default */ }
+        })();
+    </script>
 
     <!-- 顶部滚动进度 -->
     <div class="scroll-progress"><div class="scroll-progress-bar" id="progressBar"></div></div>
+
+    <!-- 赛博朋克壁纸（叠在扫描线下层） -->
+    <div class="wallpaper-layer" aria-hidden="true"></div>
 
     <!-- 环境光晕 -->
     <div class="ambient-glow one"></div>
@@ -837,7 +976,7 @@
         <section class="chapter hero is-active" id="ch-0">
             <div class="chapter-inner">
                 <div class="hero-top">
-                    <a class="brand" href="https://wendengbon.github.io" target="_blank" rel="noopener">
+                    <a class="brand" href="index.html" target="_blank" rel="noopener">
                         <span class="logo">🪔</span>
                         <span class="title">文燈<span class="sub">// 官方</span></span>
                     </a>
@@ -852,10 +991,10 @@
 
                 <div class="greeting-section">
                     <div class="quote">
-                        “ <span class="highlight">文燈</span>，一名夢想成為達芬奇式學者的中國學生。
-                        愛黨愛國愛人民，熱愛自然，熱衷環境保護。
-                        牢記「自力更生」，努力擺脫對外部勢力的依賴。
-                        更喜歡開源且本地優先的軟體。”
+                        “ <span class="highlight">文燈</span>，一名夢想成為墨翟式青年的中國學生。
+                        熱愛自然，熱衷環境保護。
+                        更喜歡開源且本地優先的軟體。
+                        有一個神秘計劃（保密㊙️）。”
                     </div>
                     <div class="meta">
                         <span>儲藏 · 聯結 · 激發 · 創造 · 到達</span>
@@ -879,12 +1018,10 @@
                     <div class="card">
                         <div class="card-title">身份與信條</div>
                         <ul>
-                            <li>夢想成為達芬奇式學者的中國學生</li>
-                            <li>愛黨愛國愛人民的新時代青年</li>
+                            <li>夢想成為墨翟式青年的中國學生</li>
                             <li>熱愛自然，熱衷環境保護</li>
-                            <li>牢記毛澤東「自力更生」的教導</li>
                             <li>更喜歡開源且本地優先的軟體</li>
-                            <li>有一個 <strong>神秘計劃</strong>（保密）</li>
+                            <li>有一個 <strong>神秘計劃</strong>（保密㊙️）</li>
                         </ul>
                     </div>
 
@@ -969,7 +1106,7 @@
                                     <span>自定義時長</span>
                                 </div>
                             </div>
-                            <a href="https://wendengbon.github.io/light.html" target="_blank" class="download-btn">前往計時器</a>
+                            <a href="light.html" target="_blank" class="download-btn">前往計時器</a>
                         </div>
                     </div>
 
@@ -992,7 +1129,32 @@
                                     <span>拖曳支援</span>
                                 </div>
                             </div>
-                            <a href="https://wendengbon.github.io/editor.html" class="download-btn">前往編輯器</a>
+                            <a href="editor.html" class="download-btn">前往編輯器</a>
+                        </div>
+                    </div>
+
+                    <div class="card full-width">
+                        <div class="card-title">文燈 · 白板</div>
+                        <div style="display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center;">
+                            <div style="flex: 2; min-width: 200px;">
+                                <p>
+                                    一塊可自由拖曳的<strong>無限畫布</strong>。多色筆刷、螢光筆、橡皮擦，
+                                    加上直線、矩形、橢圓、箭頭與文字工具；畫布顏色可獨立設定。
+                                    作品以 UTF-8 的 <strong>.wdt</strong> 格式匯入／匯出，也支援全屏使用。
+                                </p>
+                                <div class="feature-row">
+                                    <span>多色筆刷</span>
+                                    <span class="sep">·</span>
+                                    <span>圖形工具</span>
+                                    <span class="sep">·</span>
+                                    <span>拖曳漫遊</span>
+                                    <span class="sep">·</span>
+                                    <span>全屏</span>
+                                    <span class="sep">·</span>
+                                    <span>.wdt 存檔</span>
+                                </div>
+                            </div>
+                            <a href="whiteboard.html" class="download-btn">前往 白板</a>
                         </div>
                     </div>
                 </div>
@@ -1056,7 +1218,7 @@
                                     <span>本機儲存</span>
                                 </div>
                             </div>
-                            <a href="https://wendengbon.github.io/todo.html" class="download-btn">前往 清單</a>
+                            <a href="todo.html" class="download-btn">前往 清單</a>
                         </div>
                     </div>
                 </div>
@@ -1082,7 +1244,7 @@
                             <a class="text-link" href="https://d0507.wordpress.com/2026/05/03/%e6%96%87%e7%87%88%e6%b5%8f%e8%a7%88%e5%99%a8%e7%bb%8f%e5%85%b8%e7%89%882-wendeng-browser-classic-2/" target="_blank">瀏覽器頁面</a>
                         </div>
                         <p style="margin-top: 22px; font-size: 12px; color: var(--text-dim); letter-spacing: 1.5px; text-transform: uppercase; font-style: italic;">
-                            // WEN DENG · NIGHT CITY
+                            // WEN DENG · NEON GRID
                         </p>
                     </div>
                 </div>
@@ -1139,13 +1301,15 @@
                     <span class="chapter-desc">// END OF TRANSMISSION</span>
                 </div>
 
-                <div class="end-mark">文燈 · 深藍水晶</div>
+                <div class="end-mark">文燈</div>
 
                 <div class="footer">
                     <div class="footer-links">
                         <span>© 2026 文燈</span>
                         <a href="https://d0507.wordpress.com/" target="_blank">WordPress</a>
-                        <a href="#" onclick="showToast('info','文燈官方首頁 // NIGHT CITY EDITION'); return false;">關於本站</a>
+                        <a href="#" onclick="showToast('info','文燈官方首頁 // NEON GRID EDITION'); return false;">關於本站</a>
+                        <a href="https://github.com/WendengBon/WendengBon.github.io" target="_blank" rel="noopener">源碼</a>
+                        <a href="https://github.com/WendengBon/WendengBon.github.io/blob/main/LICENSE" target="_blank" rel="noopener">AGPL-3.0</a>
                         <a href="#ch-0" data-scroll-top>↑ 回到序章</a>
                     </div>
                     <div style="display: flex; align-items: center; gap: 10px;">
@@ -1163,7 +1327,7 @@
     <script>
         /* ============ 主题 ============ */
         const State = {
-            darkMode: localStorage.getItem('wdTheme') === 'dark'
+            darkMode: localStorage.getItem('wdThemeMode') !== 'light'
         };
 
         function applyTheme() {
@@ -1173,7 +1337,9 @@
             const fBtn = document.getElementById('footerThemeBtn');
             if (hBtn) hBtn.textContent = icon;
             if (fBtn) fBtn.textContent = icon;
-            localStorage.setItem('wdTheme', State.darkMode ? 'dark' : 'light');
+            const meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', State.darkMode ? '#050508' : '#f2f4f9');
+            localStorage.setItem('wdThemeMode', State.darkMode ? 'dark' : 'light');
         }
 
         function toggleTheme() {

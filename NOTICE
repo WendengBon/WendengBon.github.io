@@ -1,0 +1,38 @@
+文燈 · WendengBon.github.io
+Copyright (C) 2026 WendengBon
+
+Source code: AGPL-3.0-or-later (see LICENSE).
+Original visual assets: CC0-1.0 (public domain dedication).
+
+Corresponding source:
+https://github.com/WendengBon/WendengBon.github.io
+
+===============================================================================
+THIRD-PARTY NOTICES
+===============================================================================
+
+No third-party source code (MIT, Apache-2.0, GPL, etc.) is included in this
+repository. The site's HTML, CSS and JavaScript are original project code.
+
+No third-party image assets are included or hotlinked by the current version.
+The two background illustrations are original works created for this project
+and dedicated to the public domain:
+
+- assets/bg-dark.svg  — SPDX: CC0-1.0
+- assets/bg-light.svg — SPDX: CC0-1.0
+
+Fonts and emoji are provided by the user's operating system; no font or emoji
+asset files are distributed with this project.
+
+External services and links (WordPress, GitHub, Bilibili, Xiaohongshu, WeChat,
+Baidu Pan, etc.) are operated by their respective owners under their own terms.
+This project does not claim any rights over their content.
+
+===============================================================================
+NOTICE RETENTION
+===============================================================================
+
+If third-party code is added in the future, its original copyright notice and
+license text must be preserved in this NOTICE file (or an equivalent
+third-party notices file), even when the combined work is distributed under
+AGPL-3.0-or-later. The AGPL does not remove those upstream obligations.

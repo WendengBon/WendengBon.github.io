@@ -1,255 +1,584 @@
 <!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- Copyright (C) 2026 WendengBon -->
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#050508" />
     <title>文燈 · 清單</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🪔%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="assets/cyber.css" />
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        /* ===== 清單 · 版面 ===== */
         body {
-            font-family: "Noto Serif SC", "Georgia", serif;
-            min-height: 100vh;
             display: flex;
             justify-content: center;
-            align-items: center;
-            padding: 30px;
-            background: #0a0e1a;
-            background-image: url('https://images.unsplash.com/photo-1518173946687-a36f968f7f6a?w=1920&q=80');
-            background-size: cover;
-            background-position: center;
-            color: #e0e8ff;
+            padding: 22px 16px;
         }
-        body::after {
-            content: "";
-            position: fixed;
-            inset: 0;
-            background: radial-gradient(ellipse at 30% 40%, rgba(180,215,240,0.15) 0%, rgba(10,14,26,0.75) 100%);
-            z-index: -1;
-        }
-        .card {
-            max-width: 500px;
+
+        .todo-stage {
             width: 100%;
-            background: rgba(15,25,50,0.55);
-            backdrop-filter: blur(16px);
-            border: 2px solid #f5efe8;
-            border-radius: 32px;
-            padding: 32px 36px 28px;
-            box-shadow: 0 12px 48px rgba(0,0,30,0.5);
+            max-width: 600px;
+            margin: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
         }
-        h1 {
-            font-size: 20px;
-            font-weight: 400;
-            letter-spacing: 3px;
-            border-bottom: 1px solid rgba(245,239,232,0.08);
-            padding-bottom: 10px;
-            margin-bottom: 16px;
+
+        .todo-brand-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
         }
-        .input-row {
+
+        .todo-brand-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .todo-panel {
+            padding-bottom: 16px;
+        }
+
+        /* ===== 新增任務 ===== */
+        .todo-input-row {
             display: flex;
             gap: 8px;
-            margin-bottom: 16px;
+            padding: 16px 18px 14px;
         }
-        .input-row input {
+
+        .todo-input-row .cyber-input {
             flex: 1;
-            padding: 8px 14px;
-            border-radius: 30px;
-            border: 1px solid rgba(245,239,232,0.10);
-            background: rgba(0,0,0,0.20);
-            color: #e0e8ff;
-            font-family: inherit;
-            font-size: 13px;
-            outline: none;
+            padding: 9px 13px;
         }
-        .input-row button {
-            padding: 8px 18px;
-            border-radius: 30px;
-            border: 1px solid rgba(245,239,232,0.12);
-            background: rgba(245,239,232,0.06);
-            color: #e0e8ff;
-            cursor: pointer;
-            font-family: inherit;
-            font-size: 13px;
-            transition: background 0.25s;
-        }
-        .input-row button:hover {
-            background: rgba(245,239,232,0.14);
-        }
+
+        /* ===== 任務列表 ===== */
         .task-list {
             list-style: none;
+            margin: 0;
+            padding: 0 18px;
+            max-height: 42vh;
+            overflow-y: auto;
         }
-        .task-list li {
+
+        .task-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            padding: 9px 0;
+            border-bottom: 1px solid rgba(0, 240, 255, 0.08);
+            animation: task-in 0.25s ease;
+        }
+
+        @keyframes task-in {
+            from { opacity: 0; transform: translateX(-6px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .task-check {
+            width: 19px;
+            height: 19px;
+            flex-shrink: 0;
+            margin-top: 2px;
             display: flex;
             align-items: center;
-            gap: 10px;
-            padding: 8px 0;
-            border-bottom: 1px solid rgba(245,239,232,0.04);
-            font-size: 14px;
+            justify-content: center;
+            font-size: 11px;
+            line-height: 1;
+            color: transparent;
+            background: rgba(0, 240, 255, 0.03);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s ease;
         }
-        .task-list li .check {
+
+        .task-check:hover {
+            border-color: var(--yellow);
+            box-shadow: 0 0 10px rgba(252, 238, 10, 0.25);
+        }
+
+        .task-item.done .task-check {
+            color: var(--check-ink);
+            background: var(--green);
+            border-color: var(--green);
+            box-shadow: 0 0 12px rgba(57, 255, 136, 0.45);
+        }
+
+        .task-text {
+            flex: 1;
+            min-width: 0;
+            font-size: 13.5px;
+            font-weight: 600;
+            line-height: 1.7;
+            letter-spacing: 0.3px;
+            color: var(--text);
+            word-break: break-word;
+            transition: color 0.25s ease;
+        }
+
+        .task-item.done .task-text {
+            color: rgba(124, 128, 144, 0.7);
+            text-decoration: line-through;
+            text-decoration-color: rgba(57, 255, 136, 0.5);
+        }
+
+        .task-del {
+            flex-shrink: 0;
             width: 20px;
             height: 20px;
-            border-radius: 50%;
-            border: 1px solid rgba(245,239,232,0.20);
+            padding: 0;
+            font-size: 10px;
+            line-height: 1;
+            color: rgba(124, 128, 144, 0.7);
+            background: transparent;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .task-del:hover {
+            color: #fff;
+            background: var(--magenta);
+            border-color: var(--magenta);
+            box-shadow: 0 0 10px rgba(255, 0, 60, 0.5);
+        }
+
+        .todo-empty {
+            padding: 8px 18px 16px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1.6px;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+
+        .todo-empty::before {
+            content: "// ";
+            color: var(--magenta);
+        }
+
+        .todo-empty[hidden] {
+            display: none;
+        }
+
+        /* ===== 專注計時 ===== */
+        .todo-timer {
+            margin: 8px 18px 0;
+            padding: 14px 16px 16px;
+            background: linear-gradient(180deg, rgba(0, 240, 255, 0.045), var(--well));
+            border: 1px solid var(--border);
+            position: relative;
+        }
+
+        .todo-timer::before {
+            content: "";
+            position: absolute;
+            top: -1px;
+            left: 22%;
+            right: 22%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--yellow), transparent);
+            opacity: 0.7;
+        }
+
+        .timer-head {
             display: flex;
             align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            font-size: 12px;
-            color: rgba(245,239,232,0.20);
-            transition: all 0.3s;
-            flex-shrink: 0;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
         }
-        .task-list li .check.done {
-            background: rgba(180,215,240,0.15);
-            border-color: #8ab8ff;
-            color: #8ab8ff;
+
+        .timer-state {
+            font-family: var(--mono);
+            font-size: 9.5px;
+            letter-spacing: 2px;
+            color: var(--text-dim);
+            transition: color 0.25s ease, text-shadow 0.25s ease;
         }
-        .task-list li .del {
-            margin-left: auto;
-            color: rgba(245,239,232,0.15);
-            cursor: pointer;
-            font-size: 16px;
+
+        .timer-state.running {
+            color: var(--green);
+            text-shadow: 0 0 10px rgba(57, 255, 136, 0.5);
         }
-        .task-list li .del:hover {
-            color: #ff8a8a;
+
+        .timer-state.paused {
+            color: var(--yellow);
+            text-shadow: 0 0 10px rgba(252, 238, 10, 0.45);
         }
-        .timer {
-            margin-top: 20px;
-            padding-top: 16px;
-            border-top: 1px solid rgba(245,239,232,0.06);
+
+        .timer-display {
+            padding: 8px 0 4px;
             text-align: center;
-            font-size: 28px;
-            font-feature-settings: "tnum";
-            letter-spacing: 4px;
-            color: #b8d4f0;
+            font-size: clamp(40px, 10vw, 54px);
+            font-weight: 700;
+            line-height: 1.15;
+            letter-spacing: 5px;
+            color: var(--yellow);
+            text-shadow:
+                2px 0 0 rgba(255, 0, 60, 0.45),
+                -2px 0 0 rgba(0, 240, 255, 0.45),
+                0 0 26px rgba(252, 238, 10, 0.3);
+            transition: color 0.3s ease, text-shadow 0.3s ease;
         }
-        .timer .controls {
-            margin-top: 10px;
+
+        .timer-display.alert {
+            color: var(--green);
+            text-shadow:
+                2px 0 0 rgba(255, 0, 60, 0.5),
+                -2px 0 0 rgba(0, 240, 255, 0.5),
+                0 0 30px rgba(57, 255, 136, 0.6);
+            animation: timer-blink 0.9s steps(2, end) infinite;
+        }
+
+        @keyframes timer-blink {
+            50% { opacity: 0.45; }
+        }
+
+        .timer-controls {
             display: flex;
-            gap: 10px;
             justify-content: center;
+            gap: 8px;
+            margin-top: 8px;
         }
-        .timer .controls button {
-            padding: 4px 18px;
-            border-radius: 30px;
-            border: 1px solid rgba(245,239,232,0.10);
-            background: rgba(245,239,232,0.06);
-            color: #e0e8ff;
-            cursor: pointer;
-            font-family: inherit;
-            font-size: 13px;
-            transition: background 0.25s;
+
+        .todo-foot {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 4px 10px;
+            font-size: 9.5px;
+            font-weight: 600;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            text-align: center;
         }
-        .timer .controls button:hover {
-            background: rgba(245,239,232,0.14);
+
+        .todo-foot a {
+            color: var(--text-dim);
+            text-decoration: none;
+            border-bottom: 1px dotted rgba(0, 240, 255, 0.3);
         }
-    </style>
-</head>
-<body>
-<div class="card">
-    <h1>❧ 文燈 · 清單</h1>
-    <div class="input-row">
-        <input id="taskInput" placeholder="新增任務 …" />
-        <button id="addTask">＋</button>
-    </div>
-    <ul class="task-list" id="taskList"></ul>
-    <div class="timer">
-        <span id="timerDisplay">25:00</span>
-        <div class="controls">
-            <button id="timerStart">▶ 開始</button>
-            <button id="timerReset">⟳ 重置</button>
-        </div>
-    </div>
-</div>
-<script>
-    let tasks = JSON.parse(localStorage.getItem('wd_tasks') || '[]');
-    let timer = 25 * 60;
-    let timerInterval = null;
-    let running = false;
 
-    const list = document.getElementById('taskList');
-    const display = document.getElementById('timerDisplay');
-
-    function render() {
-        list.innerHTML = '';
-        tasks.forEach((t, i) => {
-            const li = document.createElement('li');
-            const check = document.createElement('span');
-            check.className = 'check' + (t.done ? ' done' : '');
-            check.textContent = t.done ? '✓' : '';
-            check.addEventListener('click', () => {
-                tasks[i].done = !tasks[i].done;
-                localStorage.setItem('wd_tasks', JSON.stringify(tasks));
-                render();
-            });
-            const text = document.createElement('span');
-            text.textContent = t.text;
-            if (t.done) text.style.textDecoration = 'line-through';
-            text.style.color = t.done ? 'rgba(245,239,232,0.30)' : '';
-            const del = document.createElement('span');
-            del.className = 'del';
-            del.textContent = '✕';
-            del.addEventListener('click', () => {
-                tasks.splice(i, 1);
-                localStorage.setItem('wd_tasks', JSON.stringify(tasks));
-                render();
-            });
-            li.append(check, text, del);
-            list.appendChild(li);
-        });
-    }
-
-    document.getElementById('addTask').addEventListener('click', () => {
-        const input = document.getElementById('taskInput');
-        const text = input.value.trim();
-        if (!text) return;
-        tasks.push({ text, done: false });
-        localStorage.setItem('wd_tasks', JSON.stringify(tasks));
-        input.value = '';
-        render();
-    });
-    document.getElementById('taskInput').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') document.getElementById('addTask').click();
-    });
-
-    function updateTimer() {
-        const m = Math.floor(timer / 60);
-        const s = timer % 60;
-        display.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-    }
-
-    document.getElementById('timerStart').addEventListener('click', () => {
-        if (running) {
-            clearInterval(timerInterval);
-            running = false;
-            document.getElementById('timerStart').textContent = '▶ 繼續';
-            return;
+        .todo-foot a:hover {
+            color: var(--cyan);
         }
-        if (timer <= 0) { timer = 25 * 60; updateTimer(); }
-        running = true;
-        document.getElementById('timerStart').textContent = '⏸ 暫停';
-        timerInterval = setInterval(() => {
-            timer--;
-            updateTimer();
-            if (timer <= 0) {
-                clearInterval(timerInterval);
-                running = false;
-                document.getElementById('timerStart').textContent = '▶ 開始';
-                alert('🪔 時間到！休息一下吧。');
+
+        @media (max-width: 520px) {
+            .todo-stage {
+                gap: 12px;
             }
-        }, 1000);
-    });
 
-    document.getElementById('timerReset').addEventListener('click', () => {
-        clearInterval(timerInterval);
-        running = false;
-        timer = 25 * 60;
-        updateTimer();
-        document.getElementById('timerStart').textContent = '▶ 開始';
-    });
+            .todo-input-row {
+                padding: 13px 13px 12px;
+            }
 
-    render();
-    updateTimer();
-</script>
+            .task-list {
+                padding: 0 13px;
+                max-height: 38vh;
+            }
+
+            .todo-timer {
+                margin: 6px 13px 0;
+                padding: 12px 12px 14px;
+            }
+
+            .timer-display {
+                letter-spacing: 3px;
+            }
+
+            .task-text {
+                font-size: 13px;
+            }
+        }
+
+        /* light mode */
+        body:not(.dark-mode) .task-check { border-color: rgba(0, 107, 120, 0.4); background: rgba(0, 107, 120, 0.04); }
+        body:not(.dark-mode) .task-item { border-bottom-color: rgba(0, 107, 120, 0.12); }
+        body:not(.dark-mode) .todo-timer { border-color: rgba(0, 107, 120, 0.22); }
+        body:not(.dark-mode) .timer-display {
+            text-shadow: 1px 0 0 rgba(168, 0, 42, 0.28), -1px 0 0 rgba(0, 107, 120, 0.28);
+        }
+        </style>
+</head>
+<body class="dark-mode">
+
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('wdThemeMode') === 'light') {
+                    document.body.classList.remove('dark-mode');
+                }
+            } catch (e) { /* storage unavailable: keep dark default */ }
+        })();
+    </script>
+
+    <!-- 賽博朋克壁紙（疊在掃描線下層） -->
+    <div class="wallpaper-layer" aria-hidden="true"></div>
+
+    <div class="cyber-ambient" aria-hidden="true"></div>
+    <div class="cyber-progress" aria-hidden="true"><div class="cyber-progress-bar"></div></div>
+
+    <main class="todo-stage">
+
+        <!-- ===== 品牌列 ===== -->
+        <div class="todo-brand-row">
+            <a class="cyber-brand" href="index.html">
+                <span class="cyber-logo">🪔</span>
+                <span class="cyber-brand-copy">
+                    <span class="cyber-brand-name">文燈<span class="page-tag">// 清單</span></span>
+                    <span class="cyber-brand-sub">WEN DENG · CHECKLIST</span>
+                </span>
+            </a>
+            <div class="todo-brand-actions">
+                <a class="cyber-btn ghost" href="index.html">← 首頁</a>
+                <button class="cyber-btn icon" id="themeBtn" title="切換主題">🌙</button>
+            </div>
+        </div>
+
+        <!-- ===== 清單面板 ===== -->
+        <section class="cyber-panel todo-panel">
+            <div class="cyber-panel-head">
+                <span class="cyber-panel-title">任務清單</span>
+                <span class="cyber-label" id="taskCount">0 ITEMS</span>
+            </div>
+
+            <div class="todo-input-row">
+                <input class="cyber-input" id="taskInput" placeholder="新增任務 …" autocomplete="off" maxlength="200" />
+                <button class="cyber-btn primary" id="addTask">＋ 新增</button>
+            </div>
+
+            <ul class="task-list" id="taskList"></ul>
+            <div class="todo-empty" id="taskEmpty">尚無任務 · 點擊「新增」開始</div>
+
+            <div class="todo-timer">
+                <div class="timer-head">
+                    <span class="cyber-label">// FOCUS TIMER · 25 MIN</span>
+                    <span class="timer-state" id="timerState">STANDBY</span>
+                </div>
+                <div class="timer-display cyber-mono" id="timerDisplay">25:00</div>
+                <div class="timer-controls">
+                    <button class="cyber-btn primary" id="timerStart">▶ 開始</button>
+                    <button class="cyber-btn ghost" id="timerReset">⟳ 重置</button>
+                </div>
+            </div>
+        </section>
+
+        <footer class="todo-foot">
+            <span>🪔 本機儲存 · LOCAL FIRST</span>
+            <span>·</span>
+            <a href="index.html" target="_blank" rel="noopener">文燈 · 官方</a>
+            <span>·</span>
+            <a href="https://github.com/WendengBon/WendengBon.github.io" target="_blank" rel="noopener">源碼</a>
+            <span>·</span>
+            <a href="https://github.com/WendengBon/WendengBon.github.io/blob/main/LICENSE" target="_blank" rel="noopener">AGPL-3.0</a>
+        </footer>
+
+    </main>
+
+    <div class="cyber-toast-host" aria-live="polite"></div>
+
+    <script src="assets/cyber.js"></script>
+    <script>
+        (function() {
+            "use strict";
+
+            // ---- 深淺模式 ----
+            var themeState = { darkMode: localStorage.getItem('wdThemeMode') !== 'light' };
+            var themeBtn = document.getElementById('themeBtn');
+
+            function applyTheme() {
+                document.body.classList.toggle('dark-mode', themeState.darkMode);
+                themeBtn.textContent = themeState.darkMode ? '☀️' : '🌙';
+                localStorage.setItem('wdThemeMode', themeState.darkMode ? 'dark' : 'light');
+            }
+            themeBtn.addEventListener('click', function () {
+                themeState.darkMode = !themeState.darkMode;
+                applyTheme();
+            });
+            applyTheme();
+
+            var STORAGE_KEY = 'wd_tasks';
+            var FOCUS_SECONDS = 25 * 60;
+
+            var tasks = [];
+            try {
+                var raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+                if (Array.isArray(raw)) {
+                    tasks = raw.filter(function (t) { return t && typeof t.text === 'string'; });
+                }
+            } catch (e) {
+                tasks = [];
+            }
+
+            var timer = FOCUS_SECONDS;
+            var timerInterval = null;
+            var running = false;
+            var finished = false;
+
+            var list = document.getElementById('taskList');
+            var emptyHint = document.getElementById('taskEmpty');
+            var taskCount = document.getElementById('taskCount');
+            var display = document.getElementById('timerDisplay');
+            var stateEl = document.getElementById('timerState');
+            var startBtn = document.getElementById('timerStart');
+
+            function save() {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+            }
+
+            function toast(message, type) {
+                if (window.cyberToast) window.cyberToast(message, type);
+            }
+
+            /* ---------- 任務渲染 ---------- */
+            function render() {
+                list.innerHTML = '';
+
+                tasks.forEach(function (task, index) {
+                    var li = document.createElement('li');
+                    li.className = 'task-item' + (task.done ? ' done' : '');
+
+                    var check = document.createElement('button');
+                    check.className = 'task-check';
+                    check.type = 'button';
+                    check.textContent = '✓';
+                    check.title = task.done ? '標記為未完成' : '標記為完成';
+                    check.setAttribute('aria-label', check.title);
+                    check.addEventListener('click', function () {
+                        tasks[index].done = !tasks[index].done;
+                        save();
+                        render();
+                    });
+
+                    var text = document.createElement('span');
+                    text.className = 'task-text';
+                    text.textContent = task.text;
+
+                    var del = document.createElement('button');
+                    del.className = 'task-del';
+                    del.type = 'button';
+                    del.textContent = '✕';
+                    del.title = '刪除任務';
+                    del.setAttribute('aria-label', '刪除任務');
+                    del.addEventListener('click', function () {
+                        tasks.splice(index, 1);
+                        save();
+                        render();
+                        toast('已刪除任務', 'danger');
+                    });
+
+                    li.appendChild(check);
+                    li.appendChild(text);
+                    li.appendChild(del);
+                    list.appendChild(li);
+                });
+
+                emptyHint.hidden = tasks.length > 0;
+                var doneCount = tasks.filter(function (t) { return t.done; }).length;
+                taskCount.textContent = tasks.length + ' ITEMS · ' + doneCount + ' DONE';
+            }
+
+            function addTask() {
+                var input = document.getElementById('taskInput');
+                var value = input.value.trim();
+                if (!value) {
+                    input.focus();
+                    return;
+                }
+                tasks.push({ text: value, done: false });
+                save();
+                input.value = '';
+                render();
+                input.focus();
+                toast('已新增任務', 'success');
+            }
+
+            document.getElementById('addTask').addEventListener('click', addTask);
+            document.getElementById('taskInput').addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addTask();
+                }
+            });
+
+            /* ---------- 計時器 ---------- */
+            function updateTimer() {
+                var m = Math.floor(timer / 60);
+                var s = timer % 60;
+                display.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+            }
+
+            function setState(state) {
+                stateEl.classList.remove('running', 'paused');
+                if (state === 'running') {
+                    stateEl.textContent = 'RUNNING';
+                    stateEl.classList.add('running');
+                } else if (state === 'paused') {
+                    stateEl.textContent = 'PAUSED';
+                    stateEl.classList.add('paused');
+                } else {
+                    stateEl.textContent = 'STANDBY';
+                }
+            }
+
+            function stopTimer() {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                running = false;
+            }
+
+            startBtn.addEventListener('click', function () {
+                if (running) {
+                    stopTimer();
+                    setState('paused');
+                    startBtn.textContent = '▶ 繼續';
+                    return;
+                }
+                if (timer <= 0 || finished) {
+                    timer = FOCUS_SECONDS;
+                    finished = false;
+                    display.classList.remove('alert');
+                    updateTimer();
+                }
+                running = true;
+                setState('running');
+                startBtn.textContent = '⏸ 暫停';
+                timerInterval = setInterval(function () {
+                    timer--;
+                    updateTimer();
+                    if (timer <= 0) {
+                        stopTimer();
+                        finished = true;
+                        stateEl.classList.remove('running');
+                        stateEl.textContent = 'TIME UP';
+                        stateEl.classList.add('paused');
+                        display.classList.add('alert');
+                        startBtn.textContent = '▶ 重新開始';
+                        toast('時間到 · 起來走走吧 🪔', 'warn', 4200);
+                    }
+                }, 1000);
+            });
+
+            document.getElementById('timerReset').addEventListener('click', function () {
+                stopTimer();
+                finished = false;
+                timer = FOCUS_SECONDS;
+                display.classList.remove('alert');
+                updateTimer();
+                setState('standby');
+                startBtn.textContent = '▶ 開始';
+            });
+
+            render();
+            updateTimer();
+        })();
+    </script>
+
 </body>
 </html>

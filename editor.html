@@ -1,494 +1,379 @@
 <!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- Copyright (C) 2026 WendengBon -->
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#050508" />
     <title>文燈 · 線上編輯器</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🪔%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="assets/cyber.css" />
     <style>
-        /* ===== 全域重置 & 文燈風格 ===== */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        /* ===== 編輯器 · 版面 ===== */
+        .editor-shell {
+            max-width: 1320px;
+            height: 100vh;
+            height: 100dvh;
         }
 
-        body {
-            font-family: "Noto Serif SC", "Georgia", "Times New Roman", serif;
-            min-height: 100vh;
-            padding: 30px 20px;
+        .editor-frame {
             display: flex;
             flex-direction: column;
-            align-items: center;
-            color: #e0e8ff;
-            background: #0a0e1a;
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            transition: background-image 1.5s ease, background-color 0.5s;
-            position: relative;
+            flex: 1;
+            min-height: 0;
         }
 
-        body::before {
-            content: "";
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: inherit;
-            background-size: cover;
-            background-position: center;
-            z-index: -2;
-            transition: opacity 1.5s ease;
-        }
-
-        body::after {
-            content: "";
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(ellipse at 30% 40%, rgba(180, 215, 240, 0.30) 0%, rgba(210, 230, 248, 0.15) 100%);
-            z-index: -1;
-            pointer-events: none;
-            transition: background 0.5s;
-        }
-
-        body.dark-mode {
-            background-color: #050a1a;
-        }
-        body.dark-mode::after {
-            background: radial-gradient(ellipse at 30% 40%, rgba(10, 25, 55, 0.60) 0%, rgba(0, 5, 20, 0.85) 100%);
-        }
-
-        /* ===== 主容器 ===== */
-        .main-container {
-            max-width: 1100px;
-            width: 100%;
-            background: rgba(15, 25, 50, 0.55);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border-radius: 32px 32px 28px 28px;
-            padding: 30px 32px 24px;
-            position: relative;
-            border: 2px solid #f5efe8;
-            box-shadow:
-                0 12px 48px rgba(0, 0, 30, 0.5),
-                0 0 0 2px rgba(245, 239, 232, 0.10) inset,
-                0 0 0 4px rgba(245, 239, 232, 0.04) inset;
-            transition: background 0.5s, border-color 0.5s, box-shadow 0.5s;
-        }
-
-        body.dark-mode .main-container {
-            background: rgba(5, 10, 30, 0.65);
-            border-color: #f5efe8;
-            box-shadow:
-                0 12px 48px rgba(0, 0, 10, 0.6),
-                0 0 0 2px rgba(245, 239, 232, 0.08) inset,
-                0 0 0 4px rgba(245, 239, 232, 0.03) inset;
-        }
-
-        /* 移除裝飾符號 */
-        .main-container::before {
-            display: none;
-        }
-
-        /* ===== 標頭 ===== */
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px 20px;
-            margin-bottom: 16px;
-            padding-bottom: 12px;
-            border-bottom: 1px solid rgba(245, 239, 232, 0.12);
-        }
-
-        .brand {
-            display: flex;
-            align-items: baseline;
-            gap: 8px;
-        }
-        .brand h1 {
-            font-size: 24px;
-            font-weight: 400;
-            letter-spacing: 3px;
-            color: #f5efe8;
-            text-shadow: 0 0 12px rgba(180, 215, 240, 0.15);
-        }
-        .brand .sub {
-            font-size: 13px;
-            color: rgba(245, 239, 232, 0.50);
-            letter-spacing: 2px;
-        }
-
-        .toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 8px;
-        }
-        .toolbar .btn {
-            padding: 5px 16px;
-            border-radius: 30px;
-            border: 1px solid rgba(245, 239, 232, 0.20);
-            background: rgba(245, 239, 232, 0.06);
-            color: #e0e8ff;
-            font-size: 13px;
-            font-family: inherit;
-            cursor: pointer;
-            transition: background 0.25s, border-color 0.25s, transform 0.15s;
-            backdrop-filter: blur(4px);
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-        }
-        .toolbar .btn:hover {
-            background: rgba(245, 239, 232, 0.16);
-            border-color: rgba(245, 239, 232, 0.40);
-        }
-        .toolbar .btn:active {
-            transform: scale(0.95);
-        }
-        .toolbar .btn-primary {
-            background: rgba(180, 215, 240, 0.12);
-            border-color: rgba(180, 215, 240, 0.30);
-        }
-        .toolbar .btn-primary:hover {
-            background: rgba(180, 215, 240, 0.22);
-            border-color: rgba(180, 215, 240, 0.50);
-        }
-        .toolbar label.btn {
-            cursor: pointer;
-        }
-        .toolbar label.btn input[type="file"] {
-            display: none;
-        }
-        .toolbar .theme-btn {
-            font-size: 18px;
-            padding: 2px 12px;
-        }
-
-        /* ===== 編輯器區域 ===== */
+        /* ===== 編輯區 ===== */
         .editor-wrapper {
+            position: relative;
             display: flex;
             flex-direction: column;
-            background: rgba(0, 0, 0, 0.20);
-            border-radius: 16px;
-            border: 1px solid rgba(245, 239, 232, 0.08);
-            overflow: hidden;
-            transition: border-color 0.3s;
+            flex: 1;
+            min-height: 0;
+            border: 1px solid transparent;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
-        /* 標籤欄 */
+        .editor-wrapper.is-dragover {
+            border-color: var(--cyan);
+            box-shadow: inset 0 0 50px rgba(0, 240, 255, 0.08);
+        }
+
+        /* ===== 標籤欄 ===== */
         .tab-bar {
             display: flex;
             align-items: center;
-            background: rgba(0, 0, 0, 0.20);
-            padding: 4px 8px 4px 12px;
-            gap: 2px;
-            flex-wrap: nowrap;
+            gap: 5px;
+            padding: 7px 10px;
+            min-height: 40px;
             overflow-x: auto;
-            border-bottom: 1px solid rgba(245, 239, 232, 0.06);
-            min-height: 36px;
+            overflow-y: hidden;
+            background: var(--well);
+            border-bottom: 1px solid rgba(0, 240, 255, 0.1);
+            flex-shrink: 0;
         }
+
         .tab-bar::-webkit-scrollbar {
             height: 3px;
         }
-        .tab-bar::-webkit-scrollbar-track {
-            background: transparent;
-        }
+
         .tab-bar::-webkit-scrollbar-thumb {
-            background: rgba(245, 239, 232, 0.20);
-            border-radius: 10px;
+            background: rgba(0, 240, 255, 0.3);
         }
 
         .tab-item {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            padding: 4px 12px 4px 14px;
-            border-radius: 20px;
-            font-size: 13px;
-            color: rgba(245, 239, 232, 0.55);
-            background: transparent;
-            border: none;
-            cursor: pointer;
-            white-space: nowrap;
-            transition: background 0.2s, color 0.2s;
-            font-family: inherit;
-            position: relative;
+            gap: 7px;
+            padding: 5px 9px 5px 13px;
             flex-shrink: 0;
+            font-family: inherit;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            white-space: nowrap;
+            color: var(--text-dim);
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid rgba(0, 240, 255, 0.12);
+            cursor: pointer;
+            transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
         }
+
         .tab-item:hover {
-            background: rgba(245, 239, 232, 0.08);
-            color: #e0e8ff;
+            color: var(--text);
+            border-color: rgba(0, 240, 255, 0.3);
+            background: rgba(0, 240, 255, 0.04);
         }
+
         .tab-item.active {
-            background: rgba(180, 215, 240, 0.12);
-            color: #f5efe8;
-            box-shadow: 0 0 12px rgba(60, 140, 255, 0.04);
+            color: var(--yellow);
+            background: rgba(252, 238, 10, 0.07);
+            border-color: rgba(252, 238, 10, 0.5);
+            box-shadow: 0 0 16px rgba(252, 238, 10, 0.08);
         }
+
+        .tab-item .tab-name {
+            max-width: 180px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
         .tab-item .tab-close {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            border: none;
-            background: transparent;
-            color: rgba(245, 239, 232, 0.30);
-            font-size: 14px;
-            cursor: pointer;
-            transition: background 0.2s, color 0.2s;
-            padding: 0;
+            width: 17px;
+            height: 17px;
+            font-size: 10px;
             line-height: 1;
+            color: rgba(124, 128, 144, 0.8);
+            background: transparent;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
         }
+
         .tab-item .tab-close:hover {
-            background: rgba(255, 70, 70, 0.25);
-            color: #ff8a8a;
+            color: #fff;
+            background: var(--magenta);
+            border-color: var(--magenta);
+            box-shadow: 0 0 10px rgba(255, 0, 60, 0.5);
         }
+
         .tab-item.active .tab-close {
-            color: rgba(245, 239, 232, 0.50);
-        }
-        .tab-item .tab-close:active {
-            transform: scale(0.85);
+            color: rgba(252, 238, 10, 0.7);
         }
 
         .tab-add-btn {
-            background: transparent;
-            border: none;
-            color: rgba(245, 239, 232, 0.30);
-            font-size: 18px;
-            cursor: pointer;
-            padding: 0 6px;
-            transition: color 0.2s, transform 0.2s;
             flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
             line-height: 1;
-        }
-        .tab-add-btn:hover {
-            color: #8ab8ff;
-            transform: rotate(90deg);
+            color: var(--text-dim);
+            background: transparent;
+            border: 1px solid rgba(0, 240, 255, 0.18);
+            cursor: pointer;
+            transition: all 0.2s ease;
         }
 
-        /* 編輯器文字區（可縮放） */
+        .tab-add-btn:hover {
+            color: var(--yellow);
+            border-color: var(--yellow);
+            box-shadow: 0 0 10px rgba(252, 238, 10, 0.25);
+        }
+
+        /* ===== 文字區 ===== */
         .editor-textarea {
+            flex: 1;
+            min-height: 280px;
             width: 100%;
-            min-height: 400px;
-            padding: 16px 20px;
-            font-family: "JetBrains Mono", "Fira Code", "Menlo", "Consolas", monospace;
-            font-size: 14px;
-            line-height: 1.7;
-            color: #e8edf5;
-            background: transparent;
-            border: none;
+            padding: 18px 20px;
+            border: 0;
             outline: none;
-            resize: vertical;
+            resize: none;
+            color: var(--text);
+            background: var(--well);
+            font-family: var(--mono);
+            font-size: 13.5px;
+            line-height: 1.75;
+            letter-spacing: 0.2px;
             tab-size: 4;
             white-space: pre-wrap;
             word-wrap: break-word;
-            caret-color: #b8d4f0;
-        }
-        .editor-textarea::selection {
-            background: rgba(180, 215, 240, 0.20);
-        }
-        .editor-textarea::placeholder {
-            color: rgba(245, 239, 232, 0.20);
-            font-family: "Noto Serif SC", "Georgia", serif;
-            font-size: 14px;
-            letter-spacing: 1px;
+            caret-color: var(--cyan);
         }
 
-        /* 狀態列 */
+        .editor-textarea::placeholder {
+            color: rgba(124, 128, 144, 0.65);
+        }
+
+        .editor-textarea::selection {
+            background: rgba(0, 240, 255, 0.24);
+            color: #fff;
+        }
+
+        /* ===== 狀態列 ===== */
         .editor-status {
             display: flex;
+            align-items: center;
             justify-content: space-between;
-            padding: 4px 16px;
-            font-size: 12px;
-            color: rgba(245, 239, 232, 0.25);
-            border-top: 1px solid rgba(245, 239, 232, 0.04);
-            background: rgba(0, 0, 0, 0.10);
+            gap: 10px;
+            padding: 6px 14px;
             flex-shrink: 0;
+            font-family: var(--mono);
+            font-size: 10px;
+            letter-spacing: 1.4px;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            border-top: 1px solid rgba(0, 240, 255, 0.1);
+            background: rgba(0, 240, 255, 0.025);
         }
-        .editor-status .status-dot {
+
+        .status-text {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .status-dot {
             display: inline-block;
             width: 6px;
             height: 6px;
-            border-radius: 50%;
-            background: #4caf50;
-            opacity: 0.5;
-            margin-right: 4px;
-        }
-        .editor-status .status-text {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-        .editor-status .status-time {
-            font-feature-settings: "tnum";
+            background: var(--green);
+            box-shadow: 0 0 8px var(--green);
+            transition: background 0.2s ease, box-shadow 0.2s ease;
         }
 
-        /* ===== 底部 ===== */
-        .footer {
-            margin-top: 16px;
-            padding-top: 14px;
-            border-top: 1px solid rgba(245, 239, 232, 0.06);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 8px 16px;
-            font-size: 12px;
-            color: rgba(245, 239, 232, 0.25);
-        }
-        .footer .hint {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-        .footer .hint kbd {
-            display: inline-block;
-            padding: 0 6px;
-            border-radius: 4px;
-            background: rgba(245, 239, 232, 0.06);
-            border: 1px solid rgba(245, 239, 232, 0.08);
-            font-size: 11px;
-            font-family: inherit;
-            color: rgba(245, 239, 232, 0.40);
-        }
-        .footer .credit a {
-            color: rgba(245, 239, 232, 0.30);
-            text-decoration: none;
-            transition: color 0.25s;
-        }
-        .footer .credit a:hover {
-            color: rgba(245, 239, 232, 0.60);
+        .status-time {
+            color: var(--yellow);
+            font-variant-numeric: tabular-nums;
         }
 
-        /* ===== 響應式 ===== */
-        @media (max-width: 720px) {
-            body {
-                padding: 16px 10px;
+        /* label 內隱藏 file input */
+        .cyber-toolbar label.cyber-btn {
+            cursor: pointer;
+        }
+
+        .cyber-toolbar label.cyber-btn input[type="file"] {
+            display: none;
+        }
+
+        @media (max-width: 860px) {
+            .editor-shell {
+                height: auto;
+                min-height: 100vh;
             }
-            .main-container {
-                padding: 18px 14px 16px;
-                border-radius: 24px;
-            }
-            .header {
-                flex-direction: column;
-                align-items: stretch;
-                gap: 10px;
-            }
-            .brand h1 {
-                font-size: 20px;
-            }
-            .toolbar {
-                justify-content: flex-start;
-                flex-wrap: wrap;
-            }
+
             .editor-textarea {
-                min-height: 250px;
+                min-height: 52vh;
                 font-size: 13px;
-                padding: 12px 16px;
+                padding: 14px;
             }
-            .tab-item {
-                font-size: 12px;
-                padding: 3px 10px;
-            }
-            .footer {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 6px;
+
+            .tab-item .tab-name {
+                max-width: 120px;
             }
         }
-        @media (max-width: 400px) {
-            .main-container {
-                padding: 12px 8px;
-            }
-            .brand h1 {
-                font-size: 17px;
-            }
-            .toolbar .btn {
-                font-size: 12px;
-                padding: 4px 12px;
-            }
+
+        @media (max-width: 520px) {
             .tab-item {
                 font-size: 11px;
-                padding: 2px 8px;
+                padding: 4px 7px 4px 10px;
+            }
+
+            .editor-textarea {
+                min-height: 48vh;
+                font-size: 12.5px;
+            }
+
+            .editor-status {
+                font-size: 9px;
+                letter-spacing: 1px;
             }
         }
-    </style>
-</head>
-<body>
 
-    <div class="main-container">
+        /* light mode */
+        body:not(.dark-mode) .tab-bar { border-bottom-color: rgba(0, 107, 120, 0.2); }
+        body:not(.dark-mode) .tab-item {
+            border-color: rgba(0, 107, 120, 0.22);
+            background: rgba(0, 107, 120, 0.035);
+        }
+        body:not(.dark-mode) .tab-item:hover {
+            border-color: rgba(0, 107, 120, 0.4);
+            background: rgba(0, 107, 120, 0.07);
+        }
+        body:not(.dark-mode) .tab-item.active {
+            background: rgba(122, 94, 0, 0.1);
+            border-color: rgba(122, 94, 0, 0.55);
+        }
+        body:not(.dark-mode) .tab-add-btn { border-color: rgba(0, 107, 120, 0.25); }
+        body:not(.dark-mode) .editor-status {
+            border-top-color: rgba(0, 107, 120, 0.18);
+            background: rgba(0, 107, 120, 0.04);
+        }
+        body:not(.dark-mode) .editor-textarea::selection {
+            background: rgba(0, 107, 120, 0.2);
+            color: #0b0d12;
+        }
+        </style>
+</head>
+<body class="dark-mode">
+
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('wdThemeMode') === 'light') {
+                    document.body.classList.remove('dark-mode');
+                }
+            } catch (e) { /* storage unavailable: keep dark default */ }
+        })();
+    </script>
+
+    <!-- 賽博朋克壁紙（疊在掃描線下層） -->
+    <div class="wallpaper-layer" aria-hidden="true"></div>
+
+    <div class="cyber-ambient" aria-hidden="true"></div>
+    <div class="cyber-progress" aria-hidden="true"><div class="cyber-progress-bar"></div></div>
+
+    <main class="cyber-shell editor-shell">
 
         <!-- ===== 標頭 ===== -->
-        <header class="header">
-            <div class="brand">
-                <h1>文燈 · 線上編輯器</h1>
-                <span class="sub">✧ 多標籤 · 本機優先</span>
-            </div>
-            <div class="toolbar">
-                <label class="btn btn-primary">
+        <header class="cyber-header">
+            <a class="cyber-brand" href="index.html">
+                <span class="cyber-logo">🪔</span>
+                <span class="cyber-brand-copy">
+                    <span class="cyber-brand-name">文燈<span class="page-tag">// 編輯器</span></span>
+                    <span class="cyber-brand-sub">WEN DENG · EDITOR · LOCAL FIRST</span>
+                </span>
+            </a>
+            <div class="cyber-toolbar">
+                <label class="cyber-btn primary">
                     📂 開啟
                     <input type="file" id="globalFileInput" accept=".html,.htm,.txt,.css,.js,.json,.xml,.svg,.md,.py,.c,.cpp,.java,.go,.rs,.sh" multiple />
                 </label>
-                <button class="btn btn-primary" id="saveBtn">💾 儲存</button>
-                <button class="btn" id="resetBtn">⟳ 新增標籤</button>
-                <button class="btn theme-btn" id="themeBtn">🌙</button>
+                <button class="cyber-btn primary" id="saveBtn">💾 儲存</button>
+                <button class="cyber-btn" id="resetBtn">＋ 新標籤</button>
+                <a class="cyber-btn ghost" href="index.html">← 首頁</a>
+                <button class="cyber-btn icon" id="themeBtn" title="切換主題">🌙</button>
             </div>
         </header>
 
         <!-- ===== 編輯器 ===== -->
-        <div class="editor-wrapper">
-            <div class="tab-bar" id="tabBar">
-                <!-- 動態生成 -->
+        <div class="cyber-panel editor-frame">
+            <div class="cyber-panel-head">
+                <span class="cyber-panel-title">編輯器</span>
+                <span class="cyber-label" id="fileCount">1 TAB</span>
             </div>
-            <textarea class="editor-textarea" id="editor" placeholder="在此編輯 … 可開啟多個檔案 (標籤)"></textarea>
-            <div class="editor-status">
-                <span class="status-text">
-                    <span class="status-dot" id="statusDot"></span>
-                    <span id="statusLabel">就緒</span>
-                </span>
-                <span class="status-time" id="statusTime">--:--:--</span>
+
+            <div class="editor-wrapper">
+                <div class="tab-bar" id="tabBar">
+                    <!-- 動態生成 -->
+                </div>
+                <textarea class="editor-textarea" id="editor" spellcheck="false" placeholder="在此編輯 … 可開啟多個檔案（標籤）"></textarea>
+                <div class="editor-status">
+                    <span class="status-text">
+                        <span class="status-dot" id="statusDot"></span>
+                        <span id="statusLabel">就緒</span>
+                    </span>
+                    <span class="status-time" id="statusTime">--:--:--</span>
+                </div>
             </div>
         </div>
 
         <!-- ===== 底部 ===== -->
-        <footer class="footer">
-            <div class="hint">
-                <span>⌨️ <kbd>Ctrl+S</kbd> 儲存</span>
-                <span><kbd>Ctrl+W</kbd> 關閉標籤</span>
-                <span>📂 拖曳檔案至編輯區開啟</span>
-            </div>
-            <div class="credit">
-                <a href="https://wendengbon.github.io/" target="_blank">文燈 · 官方</a>
-                &nbsp;·&nbsp; 一盞油燈 · 一方書齋
-            </div>
+        <footer class="cyber-footer">
+            <span>
+                <span class="cyber-kbd">Ctrl+S</span> 儲存 ·
+                <span class="cyber-kbd">Ctrl+W</span> 關閉標籤 ·
+                拖曳檔案至編輯區開啟
+            </span>
+            <span><a href="index.html" target="_blank" rel="noopener">文燈 · 官方</a> · 一盞油燈 · 一方書齋 · <a href="https://github.com/WendengBon/WendengBon.github.io" target="_blank" rel="noopener">源碼</a> · <a href="https://github.com/WendengBon/WendengBon.github.io/blob/main/LICENSE" target="_blank" rel="noopener">AGPL-3.0</a></span>
         </footer>
 
-    </div>
+    </main>
 
+    <script src="assets/cyber.js"></script>
     <script>
-        (function() {
+(function() {
             "use strict";
 
             // ============================================================
             // 1. 深淺模式
             // ============================================================
             const State = {
-                darkMode: localStorage.getItem('wdTheme') === 'dark'
+                darkMode: localStorage.getItem('wdThemeMode') !== 'light'
             };
 
             function applyTheme() {
                 document.body.classList.toggle('dark-mode', State.darkMode);
                 const icon = State.darkMode ? '☀️' : '🌙';
                 document.getElementById('themeBtn').textContent = icon;
-                localStorage.setItem('wdTheme', State.darkMode ? 'dark' : 'light');
+                localStorage.setItem('wdThemeMode', State.darkMode ? 'dark' : 'light');
             }
 
             function toggleTheme() {
@@ -500,29 +385,6 @@
 
             // ============================================================
             // 2. 每日壁紙
-            // ============================================================
-            function getDailyWallpaper() {
-                const now = new Date();
-                const seed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
-                const images = [
-                    'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80',
-                    'https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1920&q=80',
-                    'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1920&q=80',
-                    'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1920&q=80',
-                    'https://images.unsplash.com/photo-1518173946687-a36f968f7f6a?w=1920&q=80',
-                    'https://images.unsplash.com/photo-1505144808419-1957a94ca61e?w=1920&q=80',
-                    'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1920&q=80'
-                ];
-                return images[seed % images.length];
-            }
-
-            function setWallpaper() {
-                document.body.style.backgroundImage = 'url("' + getDailyWallpaper() + '")';
-            }
-            setWallpaper();
-            const now = new Date();
-            const msToMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0) - now;
-            setTimeout(() => { setWallpaper(); }, msToMidnight + 1000);
 
             // ============================================================
             // 3. 時鐘
@@ -624,8 +486,9 @@
 
             function updateStatus(text, ready) {
                 statusLabel.textContent = text;
-                statusDot.style.background = ready ? '#4caf50' : '#ffb74d';
-                statusDot.style.opacity = ready ? '0.6' : '1';
+                statusDot.style.background = ready ? 'var(--green)' : 'var(--yellow)';
+                statusDot.style.boxShadow = ready ? '0 0 8px var(--green)' : '0 0 8px var(--yellow)';
+                statusDot.style.opacity = '1';
             }
 
             function escapeHtml(str) {
@@ -656,10 +519,10 @@
                 dropTarget.style.borderColor = 'rgba(180, 215, 240, 0.50)';
             });
             dropTarget.addEventListener('dragleave', () => {
-                dropTarget.style.borderColor = 'rgba(245, 239, 232, 0.08)';
+                dropTarget.style.borderColor = 'rgba(0, 240, 255, 0.0)';
             });
             dropTarget.addEventListener('drop', (e) => {
-                dropTarget.style.borderColor = 'rgba(245, 239, 232, 0.08)';
+                dropTarget.style.borderColor = 'rgba(0, 240, 255, 0.0)';
                 const files = e.dataTransfer.files;
                 if (files && files.length > 0) {
                     for (let f of files) {

@@ -1,0 +1,930 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Copyright (C) 2026 WendengBon */
+
+/* ==========================================================================
+   文燈 · CYBER THEME SYSTEM
+   共用設計語言：霓虹 / 網格 / CRT 掃描線 / 切角 / 本地優先
+   與 index.html「NEON GRID EDITION」保持一致
+   ========================================================================== */
+
+:root {
+    /* 淺色模式：接近 Claude Monet 壁紙的淺色玻璃感 */
+    --bg: #f2f4f9;
+    --bg-deep: #e8ecf4;
+    --grid: rgba(0, 100, 120, 0.10);
+    --panel: rgba(255, 255, 255, 0.82);
+    --panel-soft: rgba(0, 120, 140, 0.055);
+    --panel-flat: rgba(255, 255, 255, 0.66);
+    --surface: rgba(255, 255, 255, 0.62);
+    --surface-strong: #ffffff;
+    --well: rgba(17, 24, 39, 0.055);
+    --overlay: rgba(18, 22, 32, 0.42);
+    --canvas-top: #fbfcfe;
+    --canvas-bottom: #e9edf5;
+    --yellow: #7a5e00;
+    --cyan: #006b78;
+    --magenta: #a8002a;
+    --green: #0a6b3a;
+    --text: #141824;
+    --text-dim: #59617a;
+    --border: rgba(0, 107, 120, 0.30);
+    --border-strong: rgba(0, 107, 120, 0.62);
+    --check-ink: #ffffff;
+    --hud-fade: rgba(242, 244, 249, 0.92);
+    --canvas-grid: rgba(0, 107, 120, 0.16);
+    --canvas-ink: #006b78;
+    --canvas-selected: #7a5e00;
+    --canvas-fill: rgba(0, 107, 120, 0.07);
+    --canvas-fill-selected: rgba(122, 94, 0, 0.12);
+    --canvas-text: #141824;
+    --canvas-preview: rgba(122, 94, 0, 0.55);
+    --font: "Rajdhani", "Chakra Petch", "Orbitron", "Arial Black", "Microsoft JhengHei", "PingFang SC", "Noto Sans SC", sans-serif;
+    --mono: "JetBrains Mono", "Fira Code", "Cascadia Code", "Menlo", "Consolas", monospace;
+    --cut: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+    --cut-sm: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+
+    /* 壁紙：淺色 = Claude Monet */
+    --wallpaper: url("bg-light.svg");
+    --wallpaper-opacity: 0.92;
+    --wallpaper-tint: rgba(248, 250, 254, 0.3);
+    --wallpaper-mid: rgba(244, 247, 252, 0.16);
+    --wallpaper-edge: rgba(244, 247, 252, 0.4);
+    --wallpaper-filter: saturate(1.03) contrast(1.01);
+}
+
+body.dark-mode {
+    --bg: #050508;
+    --bg-deep: #050508;
+    --grid: rgba(252, 238, 10, 0.045);
+    --panel: rgba(3, 3, 6, 0.95);
+    --panel-soft: rgba(252, 238, 10, 0.02);
+    --panel-flat: rgba(3, 3, 6, 0.72);
+    --surface: rgba(255, 255, 255, 0.025);
+    --surface-strong: rgba(255, 255, 255, 0.05);
+    --well: rgba(0, 0, 0, 0.34);
+    --overlay: rgba(2, 2, 6, 0.78);
+    --canvas-top: #0b0d16;
+    --canvas-bottom: #050509;
+    --yellow: #fcee0a;
+    --cyan: #00f0ff;
+    --magenta: #ff003c;
+    --green: #39ff88;
+    --text: #d9dbe3;
+    --text-dim: #7c8090;
+    --border: rgba(0, 240, 255, 0.25);
+    --border-strong: rgba(0, 240, 255, 0.55);
+    --check-ink: #001014;
+    --hud-fade: rgba(5, 5, 8, 0.9);
+    --canvas-grid: rgba(0, 240, 255, 0.06);
+    --canvas-ink: #00f0ff;
+    --canvas-selected: #fcee0a;
+    --canvas-fill: rgba(0, 240, 255, 0.05);
+    --canvas-fill-selected: rgba(252, 238, 10, 0.16);
+    --canvas-text: #d9dbe3;
+    --canvas-preview: rgba(252, 238, 10, 0.55);
+    --wallpaper: url("bg-dark.svg");
+    --wallpaper-opacity: 0.82;
+    --wallpaper-tint: rgba(4, 5, 10, 0.48);
+    --wallpaper-mid: rgba(4, 5, 10, 0.26);
+    --wallpaper-edge: rgba(4, 5, 10, 0.52);
+    --wallpaper-filter: saturate(1.15) contrast(1.06);
+}
+
+/* ============ 基礎 ============ */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scrollbar-color: var(--cyan) var(--well);
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font);
+    font-size: 15px;
+    color: var(--text);
+    background-color: var(--bg);
+    letter-spacing: 0.2px;
+    -webkit-font-smoothing: antialiased;
+    /* clip 不會創建滾動容器，保證 html 仍是根滾動容器 */
+    overflow-x: hidden;
+    overflow-x: clip;
+    transition: background-color 0.5s ease;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+    margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+a {
+    color: var(--cyan);
+}
+
+::selection {
+    background: rgba(0, 240, 255, 0.28);
+    color: #fff;
+}
+
+/* 網格背景 */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 44px 44px;
+    -webkit-mask-image: radial-gradient(ellipse 92% 82% at 50% 40%, #000 30%, transparent 100%);
+    mask-image: radial-gradient(ellipse 92% 82% at 50% 40%, #000 30%, transparent 100%);
+}
+
+/* CRT 掃描線 */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.12) 0px,
+        rgba(0, 0, 0, 0.12) 1px,
+        transparent 1px,
+        transparent 3px
+    );
+    opacity: 0.34;
+}
+
+/* 賽博朋克壁紙 — 疊在網格之上、CRT 掃描線之下 */
+.wallpaper-layer {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: var(--wallpaper);
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    opacity: var(--wallpaper-opacity);
+    filter: var(--wallpaper-filter);
+    transition: opacity 0.6s ease;
+}
+
+/* 暗化與霓虹染色，確保文字可讀 */
+.wallpaper-layer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(180deg, var(--wallpaper-tint) 0%, var(--wallpaper-mid) 45%, var(--wallpaper-tint) 100%),
+        radial-gradient(ellipse at 50% 50%, transparent 0%, var(--wallpaper-edge) 100%);
+}
+
+/* 環境光暈 */
+.cyber-ambient {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.cyber-ambient::before,
+.cyber-ambient::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(140px);
+}
+
+.cyber-ambient::before {
+    width: 520px;
+    height: 520px;
+    top: -220px;
+    left: -180px;
+    background: var(--yellow);
+    opacity: 0.09;
+}
+
+.cyber-ambient::after {
+    width: 620px;
+    height: 620px;
+    bottom: -280px;
+    right: -220px;
+    background: var(--cyan);
+    opacity: 0.08;
+}
+
+/* 頂部滾動進度 */
+.cyber-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 1000;
+    pointer-events: none;
+    background: rgba(0, 240, 255, 0.08);
+}
+
+.cyber-progress-bar {
+    height: 100%;
+    width: 100%;
+    transform: scaleX(0);
+    transform-origin: left center;
+    background: linear-gradient(90deg, var(--magenta), var(--yellow), var(--cyan));
+    box-shadow: 0 0 14px rgba(252, 238, 10, 0.6);
+    transition: transform 0.1s linear;
+}
+
+/* ============ 頁面外殼 ============ */
+.cyber-shell {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1360px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: clamp(16px, 2.2vw, 26px) clamp(14px, 3vw, 32px) clamp(14px, 2vw, 20px);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(14px, 2.2vh, 22px);
+}
+
+/* ============ 頁首 ============ */
+.cyber-header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(0, 240, 255, 0.15);
+}
+
+.cyber-header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 96px;
+    height: 1px;
+    background: var(--yellow);
+    box-shadow: 0 0 12px var(--yellow);
+}
+
+.cyber-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    color: inherit;
+    text-decoration: none;
+    min-width: 0;
+}
+
+.cyber-logo {
+    font-size: clamp(26px, 3vw, 36px);
+    line-height: 1;
+    filter: drop-shadow(0 0 12px rgba(252, 238, 10, 0.5));
+    animation: cyber-float 4s ease-in-out infinite;
+    flex-shrink: 0;
+}
+
+@keyframes cyber-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
+.cyber-brand-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.cyber-brand-name {
+    display: block;
+    font-size: clamp(19px, 2.3vw, 27px);
+    font-weight: 900;
+    font-style: italic;
+    line-height: 1.05;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--yellow);
+    text-shadow:
+        2px 0 0 rgba(255, 0, 60, 0.5),
+        -2px 0 0 rgba(0, 240, 255, 0.5),
+        0 0 22px rgba(252, 238, 10, 0.25);
+}
+
+.cyber-brand-name .page-tag {
+    margin-left: 10px;
+    font-size: 0.44em;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--cyan);
+    text-shadow: 0 0 12px rgba(0, 240, 255, 0.55);
+    vertical-align: middle;
+}
+
+.cyber-brand-sub {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cyber-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+/* ============ 按鈕 ============ */
+.cyber-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 15px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    font-style: italic;
+    letter-spacing: 1.5px;
+    line-height: 1.45;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    color: var(--cyan);
+    background: rgba(0, 240, 255, 0.06);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, filter 0.2s ease, transform 0.15s ease;
+    clip-path: var(--cut-sm);
+}
+
+.cyber-btn:hover {
+    background: var(--cyan);
+    color: #000;
+    filter: drop-shadow(0 0 12px rgba(0, 240, 255, 0.65));
+}
+
+.cyber-btn:active {
+    transform: translateY(1px);
+}
+
+.cyber-btn.primary {
+    color: #000;
+    background: var(--yellow);
+    border-color: var(--yellow);
+}
+
+.cyber-btn.primary:hover {
+    background: #fffbe0;
+    color: #000;
+    filter: drop-shadow(0 0 14px rgba(252, 238, 10, 0.75));
+}
+
+.cyber-btn.ghost {
+    color: var(--text);
+    background: transparent;
+    border-color: rgba(217, 219, 227, 0.25);
+}
+
+.cyber-btn.ghost:hover {
+    color: #fff;
+    background: rgba(217, 219, 227, 0.12);
+    border-color: rgba(217, 219, 227, 0.5);
+    filter: none;
+}
+
+.cyber-btn.danger {
+    color: var(--magenta);
+    border-color: rgba(255, 0, 60, 0.45);
+    background: rgba(255, 0, 60, 0.05);
+}
+
+.cyber-btn.danger:hover {
+    background: var(--magenta);
+    color: #fff;
+    filter: drop-shadow(0 0 12px rgba(255, 0, 60, 0.6));
+}
+
+.cyber-btn.icon {
+    padding: 6px 10px;
+    font-size: 15px;
+    letter-spacing: 0;
+}
+
+.cyber-btn.active,
+.cyber-btn.is-active {
+    color: var(--yellow);
+    border-color: var(--yellow);
+    background: rgba(252, 238, 10, 0.1);
+    box-shadow: inset 0 0 16px rgba(252, 238, 10, 0.08);
+}
+
+.cyber-btn:disabled,
+.cyber-btn[disabled] {
+    opacity: 0.32;
+    cursor: not-allowed;
+    filter: none;
+    transform: none;
+}
+
+/* ============ 面板 ============ */
+.cyber-panel {
+    position: relative;
+    background: var(--panel);
+    border: 1px solid rgba(0, 240, 255, 0.18);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.cyber-panel::before,
+.cyber-panel::after {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    pointer-events: none;
+    transition: width 0.3s ease, height 0.3s ease;
+}
+
+.cyber-panel::before {
+    top: -1px;
+    left: -1px;
+    border-top: 2px solid var(--yellow);
+    border-left: 2px solid var(--yellow);
+}
+
+.cyber-panel::after {
+    bottom: -1px;
+    right: -1px;
+    border-bottom: 2px solid var(--yellow);
+    border-right: 2px solid var(--yellow);
+}
+
+.cyber-panel:hover {
+    border-color: rgba(0, 240, 255, 0.32);
+}
+
+.cyber-panel:hover::before,
+.cyber-panel:hover::after {
+    width: 26px;
+    height: 26px;
+}
+
+.cyber-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 16px;
+    border-bottom: 1px solid rgba(0, 240, 255, 0.12);
+    background: var(--panel-soft);
+}
+
+.cyber-panel-title {
+    font-size: 11.5px;
+    font-weight: 800;
+    font-style: italic;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--yellow);
+}
+
+.cyber-panel-title::before {
+    content: "// ";
+    color: var(--magenta);
+    letter-spacing: 0;
+}
+
+/* ============ 文字工具 ============ */
+.cyber-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+}
+
+.cyber-kicker {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 800;
+    font-style: italic;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--magenta);
+    text-shadow: 0 0 12px rgba(255, 0, 60, 0.45);
+}
+
+.cyber-mono {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+}
+
+.cyber-dim {
+    color: var(--text-dim);
+}
+
+.cyber-hr {
+    height: 1px;
+    border: 0;
+    background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.25), transparent);
+}
+
+/* ============ 表單 ============ */
+.cyber-input,
+.cyber-select,
+.cyber-textarea {
+    width: 100%;
+    padding: 8px 13px;
+    color: var(--text);
+    background: var(--well);
+    border: 1px solid rgba(0, 240, 255, 0.2);
+    border-radius: 0;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    clip-path: var(--cut-sm);
+}
+
+.cyber-input::placeholder,
+.cyber-textarea::placeholder {
+    color: rgba(124, 128, 144, 0.8);
+}
+
+.cyber-input:focus,
+.cyber-select:focus,
+.cyber-textarea:focus {
+    border-color: var(--cyan);
+    background: rgba(0, 240, 255, 0.05);
+    box-shadow: 0 0 0 1px rgba(0, 240, 255, 0.3), 0 0 18px rgba(0, 240, 255, 0.12);
+}
+
+.cyber-select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 32px;
+    background-image:
+        linear-gradient(45deg, transparent 50%, var(--cyan) 50%),
+        linear-gradient(135deg, var(--cyan) 50%, transparent 50%);
+    background-position:
+        calc(100% - 16px) calc(50% - 2px),
+        calc(100% - 11px) calc(50% - 2px);
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    cursor: pointer;
+}
+
+.cyber-select option {
+    background: var(--bg-deep);
+    color: var(--text);
+}
+
+.cyber-textarea {
+    resize: vertical;
+    min-height: 64px;
+    line-height: 1.7;
+}
+
+/* ============ 標籤 / 徽章 ============ */
+.cyber-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    font-size: 10.5px;
+    font-weight: 800;
+    font-style: italic;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--cyan);
+    background: rgba(0, 240, 255, 0.05);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+    white-space: nowrap;
+}
+
+.cyber-chip.yellow {
+    color: var(--yellow);
+    background: rgba(252, 238, 10, 0.06);
+    border-color: rgba(252, 238, 10, 0.45);
+}
+
+.cyber-chip.green {
+    color: var(--green);
+    background: rgba(57, 255, 136, 0.06);
+    border-color: rgba(57, 255, 136, 0.4);
+}
+
+.cyber-chip.magenta {
+    color: var(--magenta);
+    background: rgba(255, 0, 60, 0.07);
+    border-color: rgba(255, 0, 60, 0.45);
+}
+
+/* ============ 頁尾 ============ */
+.cyber-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid rgba(0, 240, 255, 0.1);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+}
+
+.cyber-footer a {
+    color: var(--text-dim);
+    text-decoration: none;
+    border-bottom: 1px dotted rgba(0, 240, 255, 0.3);
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.cyber-footer a:hover {
+    color: var(--cyan);
+    border-bottom-color: var(--cyan);
+}
+
+.cyber-kbd {
+    display: inline-block;
+    padding: 1px 6px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--cyan);
+    background: rgba(0, 240, 255, 0.05);
+    border: 1px solid rgba(0, 240, 255, 0.2);
+}
+
+/* ============ Toast ============ */
+.cyber-toast-host {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 9995;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.cyber-toast {
+    padding: 10px 20px;
+    font-size: 12px;
+    font-weight: 800;
+    font-style: italic;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--cyan);
+    background: var(--panel);
+    border: 1px solid var(--cyan);
+    box-shadow: 0 0 30px rgba(0, 240, 255, 0.3);
+    clip-path: var(--cut-sm);
+    animation: cyber-toast-in 0.28s ease;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.cyber-toast.success {
+    color: var(--green);
+    border-color: var(--green);
+    box-shadow: 0 0 30px rgba(57, 255, 136, 0.3);
+}
+
+.cyber-toast.warn {
+    color: var(--yellow);
+    border-color: var(--yellow);
+    box-shadow: 0 0 30px rgba(252, 238, 10, 0.3);
+}
+
+.cyber-toast.danger {
+    color: var(--magenta);
+    border-color: var(--magenta);
+    box-shadow: 0 0 30px rgba(255, 0, 60, 0.32);
+}
+
+@keyframes cyber-toast-in {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============ 捲軸 ============ */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--well);
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(0, 240, 255, 0.28);
+    border: 1px solid rgba(0, 240, 255, 0.12);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 240, 255, 0.5);
+}
+
+/* ============ 響應式 ============ */
+@media (max-width: 720px) {
+    body {
+        font-size: 14px;
+    }
+
+    .cyber-shell {
+        padding: 14px 12px 14px;
+        gap: 14px;
+    }
+
+    .cyber-header {
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .cyber-brand-name {
+        letter-spacing: 3px;
+    }
+
+    .cyber-brand-name .page-tag {
+        display: block;
+        margin: 3px 0 0;
+        font-size: 0.5em;
+        letter-spacing: 3px;
+    }
+
+    .cyber-brand-sub {
+        display: none;
+    }
+
+    .cyber-toolbar {
+        width: 100%;
+    }
+
+    .cyber-btn {
+        padding: 6px 11px;
+        font-size: 11px;
+        letter-spacing: 1px;
+    }
+
+    .cyber-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+    }
+}
+
+/* ==========================================================================
+   淺色模式微調：白底 + 深色文字，保留霓虹點綴
+   ========================================================================== */
+body:not(.dark-mode)::after {
+    opacity: 0.14;
+}
+
+body:not(.dark-mode) .cyber-brand-name {
+    text-shadow: 1px 0 0 rgba(168, 0, 42, 0.3), -1px 0 0 rgba(0, 107, 120, 0.3);
+}
+
+body:not(.dark-mode) .cyber-panel {
+    border-color: rgba(0, 107, 120, 0.26);
+}
+
+body:not(.dark-mode) .cyber-header {
+    background: linear-gradient(180deg, rgba(248, 250, 253, 0.72), rgba(248, 250, 253, 0));
+}
+
+body:not(.dark-mode) .cyber-panel:hover {
+    border-color: rgba(0, 107, 120, 0.42);
+}
+
+body:not(.dark-mode) .cyber-panel-head {
+    border-bottom-color: rgba(0, 107, 120, 0.18);
+}
+
+body:not(.dark-mode) .cyber-btn {
+    background: rgba(0, 107, 120, 0.05);
+    border-color: rgba(0, 107, 120, 0.38);
+}
+
+body:not(.dark-mode) .cyber-btn:hover {
+    background: var(--cyan);
+    color: #fff;
+}
+
+body:not(.dark-mode) .cyber-btn.primary {
+    background: var(--yellow);
+    border-color: var(--yellow);
+    color: #fff;
+}
+
+body:not(.dark-mode) .cyber-btn.primary:hover {
+    background: #96760b;
+    color: #fff;
+}
+
+body:not(.dark-mode) .cyber-btn.ghost {
+    background: transparent;
+    border-color: rgba(20, 24, 36, 0.25);
+    color: var(--text);
+}
+
+body:not(.dark-mode) .cyber-btn.ghost:hover {
+    background: rgba(20, 24, 36, 0.08);
+    border-color: rgba(20, 24, 36, 0.45);
+    color: var(--text);
+}
+
+body:not(.dark-mode) .cyber-btn.active,
+body:not(.dark-mode) .cyber-btn.is-active {
+    background: rgba(122, 94, 0, 0.1);
+    border-color: var(--yellow);
+    color: var(--yellow);
+}
+
+body:not(.dark-mode) .cyber-btn.icon {
+    background: rgba(0, 107, 120, 0.05);
+}
+
+body:not(.dark-mode) .cyber-input,
+body:not(.dark-mode) .cyber-select,
+body:not(.dark-mode) .cyber-textarea {
+    border-color: rgba(0, 107, 120, 0.28);
+}
+
+body:not(.dark-mode) .cyber-input:focus,
+body:not(.dark-mode) .cyber-select:focus,
+body:not(.dark-mode) .cyber-textarea:focus {
+    background: rgba(0, 107, 120, 0.05);
+}
+
+body:not(.dark-mode) .cyber-footer {
+    border-top-color: rgba(0, 107, 120, 0.16);
+}
+
+body:not(.dark-mode) .cyber-kbd {
+    border-color: rgba(0, 107, 120, 0.28);
+    background: rgba(0, 107, 120, 0.06);
+}
+
+body:not(.dark-mode) .cyber-toast {
+    box-shadow: 0 8px 30px rgba(20, 24, 36, 0.18);
+}
+
+body:not(.dark-mode) .cyber-ambient::before {
+    opacity: 0.14;
+}
+
+body:not(.dark-mode) .cyber-ambient::after {
+    opacity: 0.12;
+}
+
+body:not(.dark-mode) ::-webkit-scrollbar-thumb {
+    background: rgba(0, 107, 120, 0.32);
+}

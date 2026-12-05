@@ -1,380 +1,346 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- Copyright (C) 2026 WendengBon -->
+<html lang="zh-TW">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>文燈 · 浮光 · 書齋 · 專注計時器</title>
+    <meta name="theme-color" content="#050508" />
+    <title>文燈 · 浮光 · 專注計時器</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🪔%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="assets/cyber.css" />
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
+        /* ===== 浮光 · 版面 ===== */
         body {
             min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: #0c0a0e;
-            font-family: "Georgia", "Songti SC", "Noto Serif SC", serif;
             user-select: none;
-            overflow: hidden;
-            transition: background 1.8s ease;
+            overflow-x: hidden;
+            overflow-x: clip;
         }
 
+        /* 點亮狀態：燈火轉為暖金（淺色模式維持米白暖光） */
         body.lit {
-            background: #d9c8a8;
+            --bg: #f8efe0;
+            --grid: rgba(180, 110, 20, 0.10);
+            --panel: rgba(255, 248, 236, 0.86);
+            --panel-soft: rgba(190, 130, 40, 0.07);
+            --surface: rgba(255, 238, 208, 0.7);
+            --yellow: #8a5200;
+            --cyan: #a85a00;
+            --magenta: #b23a00;
+            --text: #1a1208;
+            --text-dim: #6b5844;
+            --border: rgba(160, 100, 20, 0.3);
+            --border-strong: rgba(160, 100, 20, 0.6);
+            --hud-fade: rgba(248, 239, 224, 0.92);
         }
 
-        .ambient {
+        /* 深色模式點亮：暖金夜燈 */
+        body.dark-mode.lit {
+            --bg: #120a05;
+            --grid: rgba(255, 190, 80, 0.06);
+            --panel: rgba(40, 30, 22, 0.9);
+            --panel-soft: rgba(255, 190, 90, 0.06);
+            --surface: rgba(255, 210, 140, 0.08);
+            --yellow: #ffe066;
+            --cyan: #ffb347;
+            --magenta: #ff5a1f;
+            --text: #f1e6d6;
+            --text-dim: #b09a80;
+            --border: rgba(255, 190, 90, 0.3);
+            --border-strong: rgba(255, 190, 90, 0.6);
+            --hud-fade: rgba(18, 10, 5, 0.92);
+        }
+
+        .light-hud {
             position: fixed;
             top: 0;
             left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -1;
-            background:
-                radial-gradient(ellipse at 50% 60%, rgba(60, 40, 20, 0.35) 0%, transparent 70%),
-                radial-gradient(ellipse at 30% 20%, rgba(40, 30, 20, 0.20) 0%, transparent 50%),
-                radial-gradient(ellipse at 70% 80%, rgba(30, 25, 20, 0.15) 0%, transparent 50%),
-                #0c0a0e;
-            animation: ambientShift 16s ease-in-out infinite alternate;
-            transition: background 1.8s ease;
+            right: 0;
+            z-index: 400;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 16px clamp(14px, 3vw, 28px);
+            background: linear-gradient(180deg, var(--hud-fade), transparent);
+            pointer-events: none;
         }
 
-        body.lit .ambient {
-            background:
-                radial-gradient(ellipse at 50% 60%, rgba(200, 170, 120, 0.25) 0%, transparent 70%),
-                radial-gradient(ellipse at 30% 20%, rgba(180, 150, 100, 0.15) 0%, transparent 50%),
-                radial-gradient(ellipse at 70% 80%, rgba(160, 130, 80, 0.10) 0%, transparent 50%),
-                #d9c8a8;
+        .light-hud > * {
+            pointer-events: auto;
         }
 
-        @keyframes ambientShift {
-            0% {
-                background-position: 0% 0%;
-            }
-            100% {
-                background-position: 100% 100%;
-            }
+        .light-hud-side {
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
 
-        .container {
+        .light-hud-status {
+            font-family: var(--mono);
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+
+        .light-hud-status::before {
+            content: "";
+            display: inline-block;
+            width: 5px;
+            height: 5px;
+            margin-right: 6px;
+            background: var(--green);
+            box-shadow: 0 0 8px var(--green);
+            vertical-align: middle;
+            animation: hud-blink 2.4s ease-in-out infinite;
+        }
+
+        @keyframes hud-blink {
+            50% { opacity: 0.25; }
+        }
+
+        .light-stage {
             position: relative;
+            z-index: 1;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 2rem 2.5rem 2.2rem;
-            border-radius: 4rem 4rem 2.8rem 2.8rem;
-            background: radial-gradient(ellipse at 50% 80%, rgba(180, 120, 70, 0.08) 0%, transparent 70%);
-            box-shadow: 0 0 80px rgba(200, 150, 80, 0.06);
-            transition: all 0.4s ease;
-            max-width: 520px;
-            width: 100%;
+            min-height: 100vh;
+            padding: 96px 18px 44px;
         }
 
-        .lamp-wrapper {
+        /* ===== 油燈 ===== */
+        .lamp-wrap {
             position: relative;
-            font-size: 7rem;
-            line-height: 1;
-            animation: floatLamp 4.2s ease-in-out infinite;
-            filter: drop-shadow(0 8px 30px rgba(255, 180, 60, 0.20));
-            transform-origin: center bottom;
-            will-change: transform;
-            transition: filter 0.4s ease;
-            margin-bottom: 0.2rem;
+            display: grid;
+            place-items: center;
+            width: clamp(120px, 18vw, 168px);
+            height: clamp(120px, 18vw, 168px);
+            margin-bottom: 6px;
         }
 
-        .lamp-wrapper:hover {
-            filter: drop-shadow(0 12px 50px rgba(255, 190, 70, 0.35));
+        .lamp-glow {
+            position: absolute;
+            inset: -30%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 50% 45%, rgba(255, 200, 90, 0.34) 0%, rgba(255, 150, 40, 0.12) 38%, transparent 68%);
+            filter: blur(6px);
+            animation: lamp-pulse 4.2s ease-in-out infinite;
+            pointer-events: none;
         }
 
-        .lamp-emoji {
-            display: block;
+        body.lit .lamp-glow {
+            background: radial-gradient(circle at 50% 45%, rgba(255, 215, 120, 0.6) 0%, rgba(255, 170, 60, 0.24) 40%, transparent 70%);
+        }
+
+        @keyframes lamp-pulse {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.12); opacity: 1; }
+        }
+
+        .lamp-rings {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            pointer-events: none;
+        }
+
+        .lamp-rings span {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            animation: ring-pulse 5.2s ease-out infinite;
+        }
+
+        .lamp-rings span:nth-child(2) {
+            animation-delay: 2.6s;
+        }
+
+        @keyframes ring-pulse {
+            0% { transform: scale(0.62); opacity: 0; }
+            35% { opacity: 0.55; }
+            100% { transform: scale(1.16); opacity: 0; }
+        }
+
+        body.lit .lamp-rings span {
+            border-color: rgba(255, 200, 100, 0.3);
+        }
+
+        .lamp {
             position: relative;
             z-index: 2;
-            transition: transform 0.3s ease;
+            display: block;
+            font-size: clamp(64px, 10vw, 92px);
+            line-height: 1;
+            filter: drop-shadow(0 0 26px rgba(255, 180, 70, 0.35));
+            animation: lamp-float 4.6s ease-in-out infinite;
+            transition: filter 0.5s ease;
         }
 
-        .lamp-wrapper:hover .lamp-emoji {
-            transform: scale(1.02) rotate(-2deg);
+        body.lit .lamp {
+            filter: drop-shadow(0 0 46px rgba(255, 200, 100, 0.8));
         }
 
-        .glow {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 200%;
-            height: 200%;
-            transform: translate(-50%, -50%);
-            background: radial-gradient(circle at 50% 45%, rgba(255, 200, 120, 0.20) 0%, rgba(255, 160, 60, 0.06) 40%, transparent 70%);
-            border-radius: 50%;
-            z-index: 0;
-            pointer-events: none;
-            animation: pulseGlow 4.2s ease-in-out infinite;
-            mix-blend-mode: screen;
+        @keyframes lamp-float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            45% { transform: translateY(-10px) rotate(1.2deg); }
+            70% { transform: translateY(-4px) rotate(-0.8deg); }
         }
 
-        @keyframes floatLamp {
-            0% {
-                transform: translateY(0px) rotate(0deg);
-            }
-            40% {
-                transform: translateY(-18px) rotate(1.5deg);
-            }
-            70% {
-                transform: translateY(-6px) rotate(-1deg);
-            }
-            100% {
-                transform: translateY(0px) rotate(0deg);
-            }
+        /* ===== 標題 ===== */
+        .light-title {
+            font-size: clamp(22px, 4.2vw, 34px);
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: 8px;
+            line-height: 1.2;
+            text-transform: uppercase;
+            color: var(--yellow);
+            text-shadow:
+                2px 0 0 rgba(255, 0, 60, 0.45),
+                -2px 0 0 rgba(0, 240, 255, 0.45),
+                0 0 26px rgba(252, 238, 10, 0.3);
+            transition: color 0.5s ease, text-shadow 0.5s ease;
         }
 
-        @keyframes pulseGlow {
-            0% {
-                opacity: 0.5;
-                transform: translate(-50%, -50%) scale(0.92);
-            }
-            50% {
-                opacity: 1;
-                transform: translate(-50%, -50%) scale(1.18);
-            }
-            100% {
-                opacity: 0.5;
-                transform: translate(-50%, -50%) scale(0.92);
-            }
+        .light-title .slash {
+            color: var(--magenta);
+            text-shadow: none;
+            letter-spacing: 0;
         }
 
-        .flicker {
-            position: absolute;
-            top: 10%;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 24px;
-            height: 34px;
-            background: radial-gradient(ellipse at 50% 100%, rgba(255, 200, 100, 0.18) 0%, transparent 70%);
-            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-            filter: blur(10px);
-            z-index: 1;
-            pointer-events: none;
-            animation: flickerAnim 2.6s ease-in-out infinite alternate;
-            opacity: 0.4;
+        .light-sub {
+            margin: 8px 0 20px;
+            font-size: 9.5px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            text-align: center;
         }
 
-        @keyframes flickerAnim {
-            0% {
-                transform: translateX(-50%) scale(1) rotate(0deg);
-                opacity: 0.25;
-            }
-            50% {
-                transform: translateX(-44%) scale(1.25) rotate(10deg);
-                opacity: 0.65;
-            }
-            100% {
-                transform: translateX(-56%) scale(0.88) rotate(-8deg);
-                opacity: 0.35;
-            }
-        }
-
-        .title {
-            font-size: 1.5rem;
-            font-weight: 400;
-            color: #e8d5b0;
-            text-shadow: 0 0 30px rgba(255, 180, 80, 0.12), 0 0 60px rgba(255, 160, 60, 0.05);
-            letter-spacing: 0.35em;
-            margin-top: -0.2rem;
-            margin-bottom: 1.2rem;
-            font-family: "Georgia", "Songti SC", "Noto Serif SC", serif;
-            border-top: 1px solid rgba(200, 160, 100, 0.12);
-            border-bottom: 1px solid rgba(200, 160, 100, 0.08);
-            padding: 0.3rem 1.8rem;
-            background: radial-gradient(ellipse at center, rgba(200, 160, 100, 0.04) 0%, transparent 80%);
-            backdrop-filter: blur(2px);
-            transition: color 0.6s ease, text-shadow 0.6s ease;
-        }
-
-        body.lit .title {
-            color: #4a3a2a;
-            text-shadow: 0 0 20px rgba(120, 80, 40, 0.10);
-            border-color: rgba(120, 80, 40, 0.15);
-            background: radial-gradient(ellipse at center, rgba(160, 120, 70, 0.06) 0%, transparent 80%);
-        }
-
-        .title::before {
-            content: "❧";
-            margin-right: 0.6rem;
-            opacity: 0.35;
-            color: #c9a87c;
-            font-size: 1.2rem;
-        }
-
-        .title::after {
-            content: "❧";
-            margin-left: 0.6rem;
-            opacity: 0.35;
-            color: #c9a87c;
-            font-size: 1.2rem;
-        }
-
-        body.lit .title::before,
-        body.lit .title::after {
-            color: #7a5a3a;
-        }
-
-        .card {
+        /* ===== 面板 ===== */
+        .light-panel {
             width: 100%;
-            background: rgba(30, 25, 20, 0.55);
-            backdrop-filter: blur(8px);
-            border-radius: 2.2rem;
-            padding: 1.6rem 1.8rem 1.8rem;
-            border: 1px solid rgba(200, 160, 100, 0.12);
-            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(200, 160, 100, 0.06);
-            transition: all 0.6s ease;
-            position: relative;
+            max-width: 520px;
+            transition: border-color 0.5s ease, box-shadow 0.5s ease;
         }
 
-        body.lit .card {
-            background: rgba(220, 200, 170, 0.65);
-            backdrop-filter: blur(6px);
-            border-color: rgba(160, 120, 70, 0.25);
-            box-shadow: 0 8px 40px rgba(60, 40, 20, 0.15), inset 0 1px 0 rgba(220, 190, 140, 0.3);
+        body.lit .light-panel {
+            border-color: rgba(255, 190, 90, 0.4);
+            box-shadow: 0 0 70px rgba(255, 170, 60, 0.16);
         }
 
-        .card::before {
-            content: "";
-            position: absolute;
-            top: -1px;
-            left: 20%;
-            right: 20%;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(200, 160, 100, 0.25), transparent);
-            transition: all 0.6s ease;
-        }
-
-        body.lit .card::before {
-            background: linear-gradient(90deg, transparent, rgba(160, 120, 70, 0.3), transparent);
+        .light-body {
+            padding: 16px 22px 22px;
         }
 
         .clock-row {
             display: flex;
-            justify-content: space-between;
             align-items: baseline;
-            padding-bottom: 0.6rem;
-            border-bottom: 1px solid rgba(200, 160, 100, 0.08);
-            margin-bottom: 0.8rem;
-        }
-
-        body.lit .clock-row {
-            border-bottom-color: rgba(120, 80, 40, 0.12);
-        }
-
-        .clock-label {
-            font-size: 0.8rem;
-            color: #a08a70;
-            letter-spacing: 0.15em;
-            font-weight: 400;
-        }
-
-        body.lit .clock-label {
-            color: #6a5a4a;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 10px;
+            margin-bottom: 6px;
+            border-bottom: 1px dashed var(--border);
         }
 
         .clock-time {
-            font-size: 1.3rem;
-            color: #e8d5b0;
-            font-weight: 400;
-            letter-spacing: 0.08em;
-            font-variant-numeric: tabular-nums;
-            font-family: "Georgia", "Courier New", monospace;
-        }
-
-        body.lit .clock-time {
-            color: #3a2a1a;
+            font-size: 12.5px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            color: var(--cyan);
         }
 
         .timer-display {
+            padding: 10px 0 6px;
             text-align: center;
-            padding: 1.2rem 0 0.8rem;
-            font-size: 4rem;
-            font-weight: 400;
-            color: #f0e0c8;
-            letter-spacing: 0.1em;
-            font-variant-numeric: tabular-nums;
-            font-family: "Georgia", "Courier New", monospace;
-            text-shadow: 0 0 30px rgba(255, 180, 80, 0.06);
-            transition: all 0.4s ease;
-            line-height: 1.2;
+            font-size: clamp(42px, 8vw, 58px);
+            font-weight: 700;
+            line-height: 1.15;
+            letter-spacing: 4px;
+            color: var(--yellow);
+            text-shadow:
+                2px 0 0 rgba(255, 0, 60, 0.4),
+                -2px 0 0 rgba(0, 240, 255, 0.4),
+                0 0 30px rgba(252, 238, 10, 0.28);
+            transition: color 0.45s ease, text-shadow 0.45s ease;
         }
 
         body.lit .timer-display {
-            color: #2a1a0a;
-            text-shadow: 0 0 20px rgba(120, 80, 40, 0.06);
+            color: #6a3e00;
+            text-shadow:
+                1px 0 0 rgba(168, 60, 0, 0.28),
+                -1px 0 0 rgba(122, 94, 0, 0.28);
         }
 
+        body.dark-mode.lit .timer-display {
+            color: #ffd98a;
+            text-shadow:
+                2px 0 0 rgba(255, 90, 30, 0.45),
+                -2px 0 0 rgba(255, 220, 130, 0.45),
+                0 0 36px rgba(255, 190, 90, 0.5);
+        }
+
+        /* ===== 模式切換 ===== */
         .timer-mode {
             display: flex;
             justify-content: center;
-            gap: 1.2rem;
-            margin: 0.2rem 0 0.8rem;
+            gap: 8px;
+            margin: 4px 0 12px;
         }
 
         .mode-btn {
+            padding: 5px 18px;
+            font-family: inherit;
+            font-size: 10.5px;
+            font-weight: 800;
+            font-style: italic;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--text-dim);
             background: transparent;
-            border: none;
-            color: #8a7a6a;
-            font-size: 0.9rem;
-            font-family: "Georgia", "Songti SC", serif;
-            padding: 0.3rem 0.8rem;
+            border: 1px solid var(--border);
             cursor: pointer;
-            transition: all 0.3s ease;
-            border-radius: 2rem;
-            letter-spacing: 0.1em;
-            position: relative;
+            transition: all 0.2s ease;
+            clip-path: var(--cut-sm);
         }
 
         .mode-btn:hover {
-            color: #d0c0a8;
+            color: var(--cyan);
+            border-color: var(--border-strong);
         }
 
         .mode-btn.active {
-            color: #e8d5b0;
-            background: rgba(200, 160, 100, 0.10);
-        }
-
-        .mode-btn.active::after {
-            content: "";
-            position: absolute;
-            bottom: -2px;
-            left: 30%;
-            right: 30%;
-            height: 1px;
-            background: rgba(200, 160, 100, 0.30);
-        }
-
-        body.lit .mode-btn {
-            color: #7a6a5a;
-        }
-
-        body.lit .mode-btn:hover {
-            color: #3a2a1a;
+            color: #000;
+            background: var(--cyan);
+            border-color: var(--cyan);
+            box-shadow: 0 0 16px rgba(0, 240, 255, 0.35);
         }
 
         body.lit .mode-btn.active {
-            color: #2a1a0a;
-            background: rgba(120, 80, 40, 0.08);
+            color: #fff;
+            box-shadow: 0 0 16px rgba(255, 190, 90, 0.4);
         }
 
-        body.lit .mode-btn.active::after {
-            background: rgba(120, 80, 40, 0.25);
+        body.dark-mode.lit .mode-btn.active {
+            color: #1a0d00;
         }
 
+        /* ===== 預設時長 ===== */
         .preset-wrapper {
             display: flex;
             flex-direction: column;
-            gap: 0.5rem;
-            margin: 0.4rem 0 0.8rem;
+            gap: 9px;
+            margin: 2px 0 12px;
         }
 
         .preset-wrapper.hidden {
@@ -384,574 +350,400 @@
         .presets {
             display: flex;
             justify-content: center;
-            gap: 0.5rem;
             flex-wrap: wrap;
-            min-height: 2.2rem;
+            gap: 6px;
+            min-height: 28px;
         }
 
         .preset-btn {
-            background: rgba(200, 160, 100, 0.06);
-            border: 1px solid rgba(200, 160, 100, 0.10);
-            color: #b0a090;
-            font-size: 0.75rem;
-            font-family: "Georgia", "Songti SC", serif;
-            padding: 0.2rem 1rem;
-            border-radius: 1.5rem;
+            padding: 3px 13px;
+            font-family: var(--mono);
+            font-size: 10.5px;
+            letter-spacing: 1px;
+            color: var(--text-dim);
+            background: rgba(0, 240, 255, 0.03);
+            border: 1px solid var(--border);
             cursor: pointer;
-            transition: all 0.3s ease;
-            letter-spacing: 0.06em;
+            transition: all 0.2s ease;
+            clip-path: var(--cut-sm);
         }
 
         .preset-btn:hover {
-            background: rgba(200, 160, 100, 0.12);
-            color: #e0d0b8;
-            border-color: rgba(200, 160, 100, 0.20);
+            color: var(--cyan);
+            border-color: var(--border-strong);
+            background: rgba(0, 240, 255, 0.07);
         }
 
         .preset-btn.active {
-            background: rgba(200, 160, 100, 0.15);
-            color: #e8d5b0;
-            border-color: rgba(200, 160, 100, 0.25);
-        }
-
-        body.lit .preset-btn {
-            background: rgba(120, 80, 40, 0.06);
-            border-color: rgba(120, 80, 40, 0.10);
-            color: #6a5a4a;
-        }
-
-        body.lit .preset-btn:hover {
-            background: rgba(120, 80, 40, 0.10);
-            color: #2a1a0a;
-            border-color: rgba(120, 80, 40, 0.18);
-        }
-
-        body.lit .preset-btn.active {
-            background: rgba(120, 80, 40, 0.12);
-            color: #1a0a00;
-            border-color: rgba(120, 80, 40, 0.20);
+            color: var(--yellow);
+            border-color: var(--yellow);
+            background: rgba(252, 238, 10, 0.09);
+            box-shadow: 0 0 14px rgba(252, 238, 10, 0.12);
         }
 
         .custom-preset {
             display: flex;
-            justify-content: center;
             align-items: center;
-            gap: 0.4rem;
-            font-size: 0.75rem;
-            color: #b0a090;
-            font-family: "Georgia", "Songti SC", serif;
-        }
-
-        body.lit .custom-preset {
-            color: #6a5a4a;
+            justify-content: center;
+            gap: 7px;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text-dim);
         }
 
         .custom-preset input {
-            width: 3.4rem;
-            background: rgba(200, 160, 100, 0.06);
-            border: 1px solid rgba(200, 160, 100, 0.12);
-            border-radius: 1.2rem;
-            padding: 0.15rem 0.3rem;
+            width: 62px;
+            padding: 3px 6px;
             text-align: center;
-            color: #e8d5b0;
-            font-family: "Georgia", "Courier New", monospace;
-            font-size: 0.8rem;
-            transition: all 0.3s ease;
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--text);
+            background: var(--well);
+            border: 1px solid var(--border);
             outline: none;
-        }
-
-        body.lit .custom-preset input {
-            background: rgba(120, 80, 40, 0.06);
-            border-color: rgba(120, 80, 40, 0.12);
-            color: #2a1a0a;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
         }
 
         .custom-preset input:focus {
-            border-color: rgba(200, 160, 100, 0.30);
-            background: rgba(200, 160, 100, 0.08);
-        }
-
-        body.lit .custom-preset input:focus {
-            border-color: rgba(120, 80, 40, 0.25);
-            background: rgba(120, 80, 40, 0.06);
+            border-color: var(--cyan);
+            box-shadow: 0 0 12px rgba(0, 240, 255, 0.15);
         }
 
         .custom-preset button {
-            background: rgba(200, 160, 100, 0.06);
-            border: 1px solid rgba(200, 160, 100, 0.10);
-            color: #b0a090;
-            font-size: 0.7rem;
-            font-family: "Georgia", "Songti SC", serif;
-            padding: 0.1rem 0.8rem;
-            border-radius: 1.2rem;
+            padding: 2px 11px;
+            font-family: inherit;
+            font-size: 9.5px;
+            font-weight: 800;
+            font-style: italic;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--cyan);
+            background: rgba(0, 240, 255, 0.05);
+            border: 1px solid var(--border);
             cursor: pointer;
-            transition: all 0.3s ease;
-            letter-spacing: 0.04em;
+            transition: all 0.2s ease;
+            clip-path: var(--cut-sm);
         }
 
         .custom-preset button:hover {
-            background: rgba(200, 160, 100, 0.12);
-            color: #e0d0b8;
-            border-color: rgba(200, 160, 100, 0.20);
+            color: #000;
+            background: var(--cyan);
         }
 
-        body.lit .custom-preset button {
-            background: rgba(120, 80, 40, 0.06);
-            border-color: rgba(120, 80, 40, 0.10);
-            color: #6a5a4a;
-        }
-
-        body.lit .custom-preset button:hover {
-            background: rgba(120, 80, 40, 0.10);
-            color: #2a1a0a;
-            border-color: rgba(120, 80, 40, 0.18);
-        }
-
+        /* ===== 控制 ===== */
         .controls {
             display: flex;
             justify-content: center;
-            gap: 1rem;
-            margin-top: 0.8rem;
-            padding-top: 0.8rem;
-            border-top: 1px solid rgba(200, 160, 100, 0.06);
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 6px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
         }
 
-        body.lit .controls {
-            border-top-color: rgba(120, 80, 40, 0.08);
+        .controls .cyber-btn {
+            min-width: 96px;
         }
 
-        .ctrl-btn {
-            background: transparent;
-            border: 1px solid rgba(200, 160, 100, 0.12);
-            color: #c0b0a0;
-            font-size: 0.85rem;
-            font-family: "Georgia", "Songti SC", serif;
-            padding: 0.4rem 1.4rem;
-            border-radius: 2rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            letter-spacing: 0.08em;
-            min-width: 4.2rem;
-        }
-
-        .ctrl-btn:hover {
-            background: rgba(200, 160, 100, 0.08);
-            color: #f0e0c8;
-            border-color: rgba(200, 160, 100, 0.20);
-        }
-
-        .ctrl-btn:active {
-            transform: scale(0.96);
-        }
-
-        .ctrl-btn.primary {
-            background: rgba(200, 160, 100, 0.10);
-            border-color: rgba(200, 160, 100, 0.18);
-            color: #e8d5b0;
-        }
-
-        .ctrl-btn.primary:hover {
-            background: rgba(200, 160, 100, 0.18);
-        }
-
-        .ctrl-btn:disabled {
-            opacity: 0.3;
-            cursor: not-allowed;
-            transform: none !important;
-        }
-
-        body.lit .ctrl-btn {
-            border-color: rgba(120, 80, 40, 0.12);
-            color: #5a4a3a;
-        }
-
-        body.lit .ctrl-btn:hover {
-            background: rgba(120, 80, 40, 0.06);
-            color: #1a0a00;
-            border-color: rgba(120, 80, 40, 0.18);
-        }
-
-        body.lit .ctrl-btn.primary {
-            background: rgba(120, 80, 40, 0.08);
-            border-color: rgba(120, 80, 40, 0.15);
-            color: #2a1a0a;
-        }
-
-        body.lit .ctrl-btn.primary:hover {
-            background: rgba(120, 80, 40, 0.14);
-        }
-
-        .particles {
-            position: absolute;
-            bottom: -6%;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            gap: 1rem;
-            z-index: 1;
-            opacity: 0.4;
-            pointer-events: none;
-        }
-
-        .particle {
-            width: 5px;
-            height: 5px;
-            border-radius: 50%;
-            background: rgba(255, 200, 120, 0.5);
-            box-shadow: 0 0 12px rgba(255, 180, 80, 0.3);
-            animation: particleDrift 4.6s ease-in-out infinite alternate;
-        }
-
-        .particle:nth-child(1) {
-            animation-delay: 0s;
-            background: rgba(255, 210, 140, 0.6);
-        }
-        .particle:nth-child(2) {
-            animation-delay: 1.4s;
-            background: rgba(255, 190, 100, 0.4);
-            width: 7px;
-            height: 7px;
-        }
-        .particle:nth-child(3) {
-            animation-delay: 2.8s;
-            background: rgba(255, 220, 160, 0.5);
-            width: 4px;
-            height: 4px;
-        }
-        .particle:nth-child(4) {
-            animation-delay: 0.9s;
-            background: rgba(255, 180, 70, 0.4);
-            width: 6px;
-            height: 6px;
-        }
-
-        @keyframes particleDrift {
-            0% {
-                transform: translateY(0px) scale(0.7);
-                opacity: 0.2;
-            }
-            100% {
-                transform: translateY(-20px) scale(1.3);
-                opacity: 0.8;
-            }
-        }
-
-        .line-ornament {
-            margin-top: 1.2rem;
-            width: 60px;
+        .light-ornament {
+            width: 90px;
             height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(200, 160, 100, 0.20), transparent);
-            animation: linePulse 4.8s ease-in-out infinite;
+            margin-top: 20px;
+            background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.5), transparent);
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+            animation: ornament-pulse 4.8s ease-in-out infinite;
         }
 
-        body.lit .line-ornament {
-            background: linear-gradient(90deg, transparent, rgba(120, 80, 40, 0.20), transparent);
+        @keyframes ornament-pulse {
+            0%, 100% { opacity: 0.35; width: 60px; }
+            50% { opacity: 0.9; width: 110px; }
         }
 
-        @keyframes linePulse {
-            0%,
-            100% {
-                opacity: 0.3;
-                width: 60px;
-            }
-            50% {
-                opacity: 0.7;
-                width: 90px;
-            }
-        }
-
-        .toast {
+        /* ===== 時間到提示 ===== */
+        .light-toast {
             position: fixed;
-            top: 2rem;
+            top: 22px;
             left: 50%;
-            transform: translateX(-50%) translateY(-120px);
-            background: rgba(30, 25, 20, 0.92);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(200, 160, 100, 0.20);
-            border-radius: 2rem;
-            padding: 1.2rem 2.4rem;
-            color: #f0e0c8;
-            font-family: "Georgia", "Songti SC", serif;
-            font-size: 1.2rem;
-            letter-spacing: 0.1em;
-            box-shadow: 0 12px 60px rgba(0, 0, 0, 0.5);
-            z-index: 100;
-            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease;
+            z-index: 500;
+            width: min(420px, calc(100vw - 32px));
+            padding: 18px 20px 16px;
+            text-align: center;
+            background: var(--panel);
+            border: 1px solid var(--yellow);
+            box-shadow: 0 0 50px rgba(252, 238, 10, 0.25), 0 20px 60px rgba(0, 0, 0, 0.6);
+            clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+            transform: translate(-50%, -160%);
             opacity: 0;
             pointer-events: none;
-            text-align: center;
-            max-width: 90%;
+            transition: transform 0.55s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.4s ease;
         }
 
-        .toast.show {
-            transform: translateX(-50%) translateY(0px);
+        .light-toast.show {
+            transform: translate(-50%, 0);
             opacity: 1;
             pointer-events: auto;
         }
 
-        body.lit .toast {
-            background: rgba(240, 225, 200, 0.92);
-            border-color: rgba(120, 80, 40, 0.20);
-            color: #2a1a0a;
-            box-shadow: 0 12px 60px rgba(60, 40, 20, 0.2);
-        }
-
-        .toast .toast-msg {
+        .light-toast .toast-msg {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 0.6rem;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: var(--yellow);
+            text-transform: uppercase;
         }
 
-        .toast .toast-msg span {
-            font-size: 2.4rem;
+        .light-toast .toast-msg > span {
+            font-size: 30px;
+            line-height: 1;
+            filter: drop-shadow(0 0 16px rgba(255, 200, 100, 0.7));
         }
 
-        .toast .toast-btn {
-            background: rgba(200, 160, 100, 0.12);
-            border: 1px solid rgba(200, 160, 100, 0.15);
-            color: #e8d5b0;
-            font-family: "Georgia", "Songti SC", serif;
-            font-size: 0.85rem;
-            padding: 0.3rem 2rem;
-            border-radius: 2rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            letter-spacing: 0.06em;
-            margin-top: 0.2rem;
+        .light-toast .toast-msg .cyber-btn {
+            margin-top: 2px;
         }
 
-        .toast .toast-btn:hover {
-            background: rgba(200, 160, 100, 0.20);
-            border-color: rgba(200, 160, 100, 0.25);
+        /* ===== 響應式 ===== */
+        .light-legal {
+            margin-top: 18px;
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 1.6px;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            text-align: center;
         }
 
-        body.lit .toast .toast-btn {
-            background: rgba(120, 80, 40, 0.08);
-            border-color: rgba(120, 80, 40, 0.12);
-            color: #2a1a0a;
+        .light-legal a {
+            color: var(--text-dim);
+            text-decoration: none;
+            border-bottom: 1px dotted var(--border);
         }
 
-        body.lit .toast .toast-btn:hover {
-            background: rgba(120, 80, 40, 0.14);
-            border-color: rgba(120, 80, 40, 0.18);
-        }
+        .light-legal a:hover { color: var(--cyan); }
 
-        @media (max-width: 600px) {
-            .container {
-                padding: 1.2rem 1.2rem 1.6rem;
-                border-radius: 3rem 3rem 2rem 2rem;
+        @media (max-width: 560px) {
+            .light-stage {
+                padding: 84px 12px 30px;
+                justify-content: flex-start;
             }
-            .lamp-wrapper {
-                font-size: 5rem;
+
+            .light-hud {
+                padding: 12px 14px;
             }
-            .title {
-                font-size: 1.1rem;
-                padding: 0.2rem 1rem;
-                letter-spacing: 0.25em;
+
+            .light-hud-status {
+                display: none;
             }
-            .title::before,
-            .title::after {
-                font-size: 0.9rem;
-                margin: 0 0.3rem;
+
+            .light-title {
+                letter-spacing: 5px;
             }
-            .card {
-                padding: 1.2rem 1rem 1.4rem;
-                border-radius: 1.8rem;
+
+            .light-sub {
+                letter-spacing: 2px;
+                margin-bottom: 16px;
             }
+
+            .light-body {
+                padding: 14px 14px 18px;
+            }
+
             .timer-display {
-                font-size: 2.8rem;
-                padding: 0.8rem 0 0.4rem;
+                font-size: clamp(34px, 11vw, 44px);
+                letter-spacing: 2px;
             }
-            .clock-time {
-                font-size: 1rem;
-            }
+
             .controls {
-                gap: 0.6rem;
-                flex-wrap: wrap;
+                gap: 6px;
             }
-            .ctrl-btn {
-                font-size: 0.75rem;
-                padding: 0.3rem 1rem;
-                min-width: 3.2rem;
+
+            .controls .cyber-btn {
+                min-width: 0;
+                flex: 1;
+                padding: 8px;
+                font-size: 11px;
+                letter-spacing: 1px;
             }
-            .preset-btn {
-                font-size: 0.65rem;
-                padding: 0.15rem 0.7rem;
-            }
+
             .mode-btn {
-                font-size: 0.75rem;
-                padding: 0.2rem 0.6rem;
-            }
-            .toast {
-                font-size: 1rem;
-                padding: 1rem 1.6rem;
-                border-radius: 1.6rem;
-            }
-            .toast .toast-msg span {
-                font-size: 1.8rem;
-            }
-            .particles {
-                gap: 0.6rem;
-                bottom: -4%;
-            }
-            .particle {
-                width: 4px;
-                height: 4px;
-            }
-            .particle:nth-child(2) {
-                width: 6px;
-                height: 6px;
-            }
-            .particle:nth-child(4) {
-                width: 5px;
-                height: 5px;
-            }
-            .custom-preset input {
-                width: 2.8rem;
-                font-size: 0.7rem;
-            }
-            .custom-preset button {
-                font-size: 0.6rem;
-                padding: 0.05rem 0.6rem;
+                padding: 5px 13px;
+                font-size: 10px;
             }
         }
 
-        @media (max-width: 400px) {
-            .lamp-wrapper {
-                font-size: 3.8rem;
-            }
-            .title {
-                font-size: 0.9rem;
-                letter-spacing: 0.15em;
-                padding: 0.15rem 0.6rem;
-            }
-            .title::before,
-            .title::after {
-                content: "";
-                margin: 0;
-            }
-            .timer-display {
-                font-size: 2.2rem;
-            }
-            .card {
-                padding: 0.8rem 0.6rem 1rem;
-            }
-            .controls {
-                gap: 0.4rem;
-            }
-            .ctrl-btn {
-                font-size: 0.65rem;
-                padding: 0.2rem 0.6rem;
-                min-width: 2.6rem;
-            }
-            .preset-btn {
-                font-size: 0.55rem;
-                padding: 0.1rem 0.5rem;
-            }
-            .mode-btn {
-                font-size: 0.65rem;
-                padding: 0.15rem 0.4rem;
-            }
-            .container {
-                padding: 0.8rem 0.6rem 1rem;
-                border-radius: 2rem 2rem 1.2rem 1.2rem;
-            }
-            .clock-time {
-                font-size: 0.85rem;
-            }
-            .toast {
-                font-size: 0.85rem;
-                padding: 0.8rem 1.2rem;
-                top: 1rem;
-            }
-            .toast .toast-msg span {
-                font-size: 1.4rem;
-            }
-            .custom-preset input {
-                width: 2.2rem;
-                font-size: 0.6rem;
-            }
-            .custom-preset button {
-                font-size: 0.55rem;
-                padding: 0.05rem 0.4rem;
+        @media (prefers-reduced-motion: reduce) {
+            .lamp,
+            .lamp-glow,
+            .lamp-rings span,
+            .light-ornament {
+                animation: none !important;
             }
         }
 
-        .hidden {
-            display: none !important;
+        /* light mode */
+        body:not(.dark-mode) .light-title,
+        body:not(.dark-mode) .timer-display {
+            text-shadow: 1px 0 0 rgba(168, 0, 42, 0.28), -1px 0 0 rgba(0, 107, 120, 0.28);
         }
-    </style>
+        body:not(.dark-mode) .lamp-rings span { border-color: rgba(0, 107, 120, 0.22); }
+        body:not(.dark-mode) .clock-row { border-bottom-color: rgba(0, 107, 120, 0.2); }
+        body:not(.dark-mode) .mode-btn { border-color: rgba(0, 107, 120, 0.28); }
+        body:not(.dark-mode) .mode-btn:hover { border-color: rgba(0, 107, 120, 0.55); }
+        body:not(.dark-mode) .mode-btn.active { color: #fff; }
+        body:not(.dark-mode) .preset-btn {
+            border-color: rgba(0, 107, 120, 0.24);
+            background: rgba(0, 107, 120, 0.035);
+        }
+        body:not(.dark-mode) .preset-btn:hover {
+            border-color: rgba(0, 107, 120, 0.45);
+            background: rgba(0, 107, 120, 0.07);
+        }
+        body:not(.dark-mode) .preset-btn.active {
+            background: rgba(122, 94, 0, 0.1);
+            border-color: var(--yellow);
+        }
+        body:not(.dark-mode) .custom-preset input { border-color: rgba(0, 107, 120, 0.28); }
+        body:not(.dark-mode) .controls { border-top-color: rgba(0, 107, 120, 0.16); }
+        body:not(.dark-mode) .custom-preset button:hover { color: #fff; }
+        body:not(.dark-mode) .light-toast { box-shadow: 0 10px 40px rgba(20, 24, 36, 0.18); }
+        body:not(.dark-mode) .light-ornament {
+            background: linear-gradient(90deg, transparent, rgba(0, 107, 120, 0.45), transparent);
+            box-shadow: none;
+        }
+        </style>
 </head>
-<body>
-
-    <div class="ambient"></div>
-
-    <div class="container">
-
-        <div class="lamp-wrapper">
-            <div class="glow"></div>
-            <div class="flicker"></div>
-            <span class="lamp-emoji">🪔</span>
-            <div class="particles">
-                <span class="particle"></span>
-                <span class="particle"></span>
-                <span class="particle"></span>
-                <span class="particle"></span>
-            </div>
-        </div>
-
-        <div class="title">文燈 · 浮光</div>
-
-        <div class="card">
-            <div class="clock-row">
-                <span class="clock-label">⏳ 時辰</span>
-                <span class="clock-time" id="currentTime">00:00:00</span>
-            </div>
-
-            <div class="timer-display" id="timerDisplay">00:00:00</div>
-
-            <div class="timer-mode">
-                <button class="mode-btn active" data-mode="countup" id="modeUp">正計時</button>
-                <button class="mode-btn" data-mode="countdown" id="modeDown">倒計時</button>
-            </div>
-
-            <div class="preset-wrapper" id="presetWrapper">
-                <div class="presets" id="presetContainer">
-                    <button class="preset-btn" data-minutes="5">5m</button>
-                    <button class="preset-btn active" data-minutes="15">15m</button>
-                    <button class="preset-btn" data-minutes="25">25m</button>
-                    <button class="preset-btn" data-minutes="45">45m</button>
-                    <button class="preset-btn" data-minutes="60">60m</button>
-                </div>
-                <div class="custom-preset">
-                    <span>自定</span>
-                    <input type="number" id="customMinutes" min="1" max="999" value="15" />
-                    <span>分</span>
-                    <button id="setCustomBtn">設定</button>
-                </div>
-            </div>
-
-            <div class="controls">
-                <button class="ctrl-btn primary" id="startBtn">▶ 開始</button>
-                <button class="ctrl-btn" id="pauseBtn" disabled>⏸ 暫停</button>
-                <button class="ctrl-btn" id="resetBtn">⟳ 歸零</button>
-            </div>
-        </div>
-
-        <div class="line-ornament"></div>
-    </div>
-
-    <div class="toast" id="toast">
-        <div class="toast-msg">
-            <span>⏳</span>
-            <div>時辰已到 · 文燈映心</div>
-            <button class="toast-btn" id="toastBtn">歸零 · 復位</button>
-        </div>
-    </div>
+<body class="dark-mode">
 
     <script>
-        (function() {
+        (function () {
+            try {
+                if (localStorage.getItem('wdThemeMode') === 'light') {
+                    document.body.classList.remove('dark-mode');
+                }
+            } catch (e) { /* storage unavailable: keep dark default */ }
+        })();
+    </script>
+
+    <!-- 賽博朋克壁紙（疊在掃描線下層） -->
+    <div class="wallpaper-layer" aria-hidden="true"></div>
+
+    <div class="cyber-ambient" aria-hidden="true"></div>
+    <div class="cyber-progress" aria-hidden="true"><div class="cyber-progress-bar"></div></div>
+
+    <!-- ===== 頂部 HUD ===== -->
+    <header class="light-hud">
+        <a class="cyber-brand" href="index.html">
+            <span class="cyber-logo">🪔</span>
+            <span class="cyber-brand-copy">
+                <span class="cyber-brand-name">文燈<span class="page-tag">// 浮光</span></span>
+                <span class="cyber-brand-sub">WEN DENG · FOCUS LAMP</span>
+            </span>
+        </a>
+        <div class="light-hud-side">
+            <span class="light-hud-status">SYS · LOCAL</span>
+            <a class="cyber-btn ghost" href="index.html">← 首頁</a>
+            <button class="cyber-btn icon" id="themeBtn" title="切換主題">🌙</button>
+        </div>
+    </header>
+
+    <!-- ===== 主體 ===== -->
+    <main class="light-stage">
+
+        <div class="lamp-wrap">
+            <div class="lamp-glow" aria-hidden="true"></div>
+            <div class="lamp-rings" aria-hidden="true"><span></span><span></span></div>
+            <span class="lamp" aria-hidden="true">🪔</span>
+        </div>
+
+        <h1 class="light-title">文燈 <span class="slash">//</span> 浮光</h1>
+        <p class="light-sub">一盞油燈 · 一方書齋 · FOCUS PROTOCOL</p>
+
+        <section class="cyber-panel light-panel">
+            <div class="cyber-panel-head">
+                <span class="cyber-panel-title">專注計時</span>
+                <span class="cyber-label">FOCUS SESSION</span>
+            </div>
+
+            <div class="light-body">
+                <div class="clock-row">
+                    <span class="cyber-label">時辰</span>
+                    <span class="clock-time cyber-mono" id="currentTime">00:00:00</span>
+                </div>
+
+                <div class="timer-display cyber-mono" id="timerDisplay">00:00:00</div>
+
+                <div class="timer-mode">
+                    <button class="mode-btn active" data-mode="countup" id="modeUp">正計時</button>
+                    <button class="mode-btn" data-mode="countdown" id="modeDown">倒計時</button>
+                </div>
+
+                <div class="preset-wrapper hidden" id="presetWrapper">
+                    <div class="presets" id="presetContainer">
+                        <button class="preset-btn" data-minutes="5">5m</button>
+                        <button class="preset-btn active" data-minutes="15">15m</button>
+                        <button class="preset-btn" data-minutes="25">25m</button>
+                        <button class="preset-btn" data-minutes="45">45m</button>
+                        <button class="preset-btn" data-minutes="60">60m</button>
+                    </div>
+                    <div class="custom-preset">
+                        <span>自定</span>
+                        <input type="number" id="customMinutes" min="1" max="999" value="15" />
+                        <span>分</span>
+                        <button id="setCustomBtn">設定</button>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="cyber-btn primary" id="startBtn">▶ 開始</button>
+                    <button class="cyber-btn ghost" id="pauseBtn" disabled>⏸ 暫停</button>
+                    <button class="cyber-btn ghost" id="resetBtn">⟳ 歸零</button>
+                </div>
+            </div>
+        </section>
+
+        <div class="light-ornament" aria-hidden="true"></div>
+
+        <p class="light-legal">
+            © 2026 文燈 ·
+            <a href="https://github.com/WendengBon/WendengBon.github.io" target="_blank" rel="noopener">源碼</a> ·
+            <a href="https://github.com/WendengBon/WendengBon.github.io/blob/main/LICENSE" target="_blank" rel="noopener">AGPL-3.0</a>
+        </p>
+
+    </main>
+
+    <!-- ===== 時間到 ===== -->
+    <div class="light-toast" id="toast" role="status">
+        <div class="toast-msg">
+            <span>🪔</span>
+            <div>時辰已到 · 文燈映心</div>
+            <button class="cyber-btn primary" id="toastBtn">歸零 · 復位</button>
+        </div>
+    </div>
+
+    <script src="assets/cyber.js"></script>
+    <script>
+(function() {
+            // ---- 深淺模式 ----
+            const themeState = { darkMode: localStorage.getItem('wdThemeMode') !== 'light' };
+            const themeBtn = document.getElementById('themeBtn');
+
+            function applyTheme() {
+                document.body.classList.toggle('dark-mode', themeState.darkMode);
+                themeBtn.textContent = themeState.darkMode ? '☀️' : '🌙';
+                localStorage.setItem('wdThemeMode', themeState.darkMode ? 'dark' : 'light');
+            }
+            themeBtn.addEventListener('click', () => {
+                themeState.darkMode = !themeState.darkMode;
+                applyTheme();
+            });
+            applyTheme();
+
             const timerDisplay = document.getElementById('timerDisplay');
             const currentTimeEl = document.getElementById('currentTime');
             const startBtn = document.getElementById('startBtn');
