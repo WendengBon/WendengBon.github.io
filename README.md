@@ -4,7 +4,7 @@
 
 - 公開網址：<https://wendengbon.github.io/>
 - 原始碼：<https://github.com/WendengBon/WendengBon.github.io>
-- 程式碼授權：**AGPL-3.0-or-later**
+- 程式碼授權：**AGPL-3.0-only**
 - 視覺素材授權：**CC0-1.0**（原創背景）
 
 ---
@@ -60,12 +60,14 @@
 
 ### 程式碼
 
-本專案程式碼以 **GNU Affero General Public License v3.0 or later**（SPDX：`AGPL-3.0-or-later`）授權。
+本專案程式碼以 **GNU Affero General Public License v3.0 only**（SPDX：`AGPL-3.0-only`）授權。
+
+> 本專案明確採用 `AGPL-3.0-only`，**不授予「或任何後續版本」（or any later version）的升級選項**。
 
 - 完整條款：[LICENSE](LICENSE)
 - 著作權：Copyright (C) 2026 WendengBon
-- 各 HTML / CSS / JS 檔案開頭均附 `SPDX-License-Identifier: AGPL-3.0-or-later`。
-- 各頁頁尾提供「源碼」與「AGPL-3.0」連結。
+- 各 HTML / CSS / JS 檔案開頭均附 `SPDX-License-Identifier: AGPL-3.0-only`。
+- 各頁頁尾提供「源碼」與「AGPL-3.0-only」連結。
 
 ### 視覺素材
 
@@ -164,4 +166,4 @@ WENDENG-WHITEBOARD/1
 
 ---
 
-Copyright (C) 2026 WendengBon · AGPL-3.0-or-later
+Copyright (C) 2026 WendengBon · AGPL-3.0-only

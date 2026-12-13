@@ -3,7 +3,7 @@
 - **專案**：文燈 · WendengBon.github.io
 - **版本日期**：2026-12-05
 - **掃描範圍**：倉庫內全部 HTML / CSS / JS / SVG、外部服務連結
-- **程式碼授權**：AGPL-3.0-or-later（SPDX）
+- **程式碼授權**：AGPL-3.0-only（SPDX）
 - **視覺素材授權**：CC0-1.0（原創背景）
 - **對應機器可讀清單**：[`sbom.cdx.json`](sbom.cdx.json)（CycloneDX 1.5）
 - **聲明**：本文件是工程盤點與相容性篩查紀錄，不構成法律意見。對外散佈或商用前，請諮詢合格法律專業人士。
@@ -29,20 +29,20 @@
 
 ## 2. 依賴與資源清單
 
-### 2.1 本專案程式碼（AGPL-3.0-or-later）
+### 2.1 本專案程式碼（AGPL-3.0-only）
 
 | 元件 | 類型 | 授權（SPDX） | 散布 | 備註 |
 |---|---|---|---|---|
-| `index.html` | 頁面 | `AGPL-3.0-or-later` | 是 | 首頁 |
-| `bookshelf.html` | 頁面 | `AGPL-3.0-or-later` | 是 | 書櫃 |
-| `todo.html` | 頁面 | `AGPL-3.0-or-later` | 是 | 清單 |
-| `editor.html` | 頁面 | `AGPL-3.0-or-later` | 是 | 編輯器 |
-| `cad.html` | 頁面 | `AGPL-3.0-or-later` | 是 | CAD 看圖器 |
-| `light.html` | 頁面 | `AGPL-3.0-or-later` | 是 | 浮光計時器 |
-| `whiteboard.html` | 頁面 | `AGPL-3.0-or-later` | 是 | 白板 |
-| `assets/cyber.css` | 樣式 | `AGPL-3.0-or-later` | 是 | 共用主題 |
-| `assets/cyber.js` | 指令碼 | `AGPL-3.0-or-later` | 是 | 共用 UI 工具 |
-| `assets/wdt.js` | 指令碼 | `AGPL-3.0-or-later` | 是 | `.wdt` 格式模組 |
+| `index.html` | 頁面 | `AGPL-3.0-only` | 是 | 首頁 |
+| `bookshelf.html` | 頁面 | `AGPL-3.0-only` | 是 | 書櫃 |
+| `todo.html` | 頁面 | `AGPL-3.0-only` | 是 | 清單 |
+| `editor.html` | 頁面 | `AGPL-3.0-only` | 是 | 編輯器 |
+| `cad.html` | 頁面 | `AGPL-3.0-only` | 是 | CAD 看圖器 |
+| `light.html` | 頁面 | `AGPL-3.0-only` | 是 | 浮光計時器 |
+| `whiteboard.html` | 頁面 | `AGPL-3.0-only` | 是 | 白板 |
+| `assets/cyber.css` | 樣式 | `AGPL-3.0-only` | 是 | 共用主題 |
+| `assets/cyber.js` | 指令碼 | `AGPL-3.0-only` | 是 | 共用 UI 工具 |
+| `assets/wdt.js` | 指令碼 | `AGPL-3.0-only` | 是 | `.wdt` 格式模組 |
 
 ### 2.2 視覺素材（CC0-1.0）
 
@@ -71,12 +71,12 @@
 
 ---
 
-## 3. 授權相容性矩陣（以 AGPL-3.0-or-later 為基準）
+## 3. 授權相容性矩陣（以 AGPL-3.0-only 為基準）
 
-| 上游授權（SPDX） | 與 AGPL-3.0-or-later 組合 | 保留義務 | 本專案是否使用 |
+| 上游授權（SPDX） | 與 AGPL-3.0-only 組合 | 保留義務 | 本專案是否使用 |
 |---|---|---|---|
-| `AGPL-3.0-or-later` | ✅ 相同 | 保留著作權與授權聲明 | 是（程式碼） |
-| `AGPL-3.0-only` | ✅（整件作品需協調版本） | 保留聲明 | 否 |
+| `AGPL-3.0-only` | ✅ 相同 | 保留著作權與授權聲明 | 是（程式碼） |
+| `AGPL-3.0-or-later` | ✅ 可選取 v3 併入（本專案為 only） | 保留聲明 | 否 |
 | `MIT` | ✅ 可併入 AGPL 作品 | 保留著作權與 MIT 全文 | 否 |
 | `BSD-2-Clause` / `BSD-3-Clause` | ✅ 可併入 | 保留著作權、條款與免責聲明 | 否 |
 | `ISC` | ✅ 可併入 | 保留著作權與授權全文 | 否 |
@@ -127,7 +127,7 @@
   - 在檔案內保留 SPDX header；
   - 不可用「整包 AGPL」為理由刪除上游聲明。
 - 本專案自有檔案的 SPDX header 已標記：
-  - 程式碼：`AGPL-3.0-or-later`
+  - 程式碼：`AGPL-3.0-only`
   - 背景 SVG：`CC0-1.0`
 
 ---
@@ -137,7 +137,7 @@
 本站是透過網路互動的靜態應用。AGPLv3 §13 要求修改版向遠端使用者提供 Corresponding Source 的機會。本專案的作法：
 
 - 原始碼公開於 <https://github.com/WendengBon/WendengBon.github.io>；
-- 各頁頁尾提供「源碼」與「AGPL-3.0」連結；
+- 各頁頁尾提供「源碼」與「AGPL-3.0-only」連結；
 - `README.md` 與 `NOTICE` 均標示來源與授權。
 
 若部署的是修改版，請保持上述來源連結可用，並確認公開的原始碼與實際部署版本一致。

@@ -1,7 +1,9 @@
 文燈 · WendengBon.github.io
 Copyright (C) 2026 WendengBon
 
-Source code: AGPL-3.0-or-later (see LICENSE).
+Source code: AGPL-3.0-only (see LICENSE).
+This project is licensed under AGPL-3.0 only; the "or any later version"
+option is NOT granted.
 Original visual assets: CC0-1.0 (public domain dedication).
 
 Corresponding source:
@@ -35,4 +37,4 @@ NOTICE RETENTION
 If third-party code is added in the future, its original copyright notice and
 license text must be preserved in this NOTICE file (or an equivalent
 third-party notices file), even when the combined work is distributed under
-AGPL-3.0-or-later. The AGPL does not remove those upstream obligations.
+AGPL-3.0-only. The AGPL does not remove those upstream obligations.

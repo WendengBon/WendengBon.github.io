@@ -23,7 +23,7 @@
       "licenses": [
         {
           "license": {
-            "id": "AGPL-3.0-or-later"
+            "id": "AGPL-3.0-only"
           }
         }
       ],
@@ -47,7 +47,7 @@
       "licenses": [
         {
           "license": {
-            "id": "AGPL-3.0-or-later"
+            "id": "AGPL-3.0-only"
           }
         }
       ],
@@ -65,7 +65,7 @@
       "licenses": [
         {
           "license": {
-            "id": "AGPL-3.0-or-later"
+            "id": "AGPL-3.0-only"
           }
         }
       ],
@@ -83,7 +83,7 @@
       "licenses": [
         {
           "license": {
-            "id": "AGPL-3.0-or-later"
+            "id": "AGPL-3.0-only"
           }
         }
       ],
