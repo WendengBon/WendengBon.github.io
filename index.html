@@ -11,7 +11,7 @@
     <style>
         /* ============ 变量 ============ */
         :root {
-            /* 淺色模式：接近 Claude Monet 壁紙的淺色玻璃感 */
+            /* 淺色模式 */
             --bg: #f2f4f9;
             --grid: rgba(0, 100, 120, 0.10);
             --panel: rgba(255, 255, 255, 0.82);
@@ -30,7 +30,6 @@
             --border: rgba(0, 107, 120, 0.30);
             --border-strong: rgba(0, 107, 120, 0.62);
             --font: "Rajdhani", "Chakra Petch", "Orbitron", "Arial Black", "Microsoft JhengHei", "PingFang SC", "Noto Sans SC", sans-serif;
-            /* 壁紙：淺色 = Claude Monet */
             --wallpaper: url("assets/bg-light.svg");
             --wallpaper-opacity: 0.92;
             --wallpaper-tint: rgba(248, 250, 254, 0.3);
@@ -81,7 +80,6 @@
             color: var(--text);
             background-color: var(--bg);
             position: relative;
-            /* clip 不会创建滚动容器，保证 html 仍是根滚动容器 */
             overflow-x: clip;
             transition: background-color 0.5s ease;
             -webkit-font-smoothing: antialiased;
@@ -120,7 +118,7 @@
             opacity: 0.45;
         }
 
-        /* 賽博朋克壁紙 — 疊在網格之上、CRT 掃描線之下 */
+        /* 壁紙 */
         .wallpaper-layer {
             position: fixed;
             inset: 0;
@@ -135,7 +133,6 @@
             transition: opacity 0.6s ease;
         }
 
-        /* 暗化與霓虹染色，確保文字可讀 */
         .wallpaper-layer::after {
             content: "";
             position: absolute;
@@ -260,7 +257,6 @@
             z-index: 2;
         }
 
-        /* 巨大章节编号背景 */
         .ghost-num {
             position: absolute;
             top: 50%;
@@ -294,7 +290,6 @@
         .chapter-inner > *:nth-child(3) { transition-delay: 0.25s; }
         .chapter-inner > *:nth-child(4) { transition-delay: 0.35s; }
 
-        /* 卡片逐个入场 */
         .chapter .card {
             opacity: 0;
             transform: translateY(26px);
@@ -618,7 +613,6 @@
             margin: 0;
         }
 
-        /* 特性标签行 */
         .feature-row {
             display: flex;
             flex-wrap: wrap;
@@ -821,7 +815,6 @@
         }
 
         @media (max-width: 760px) {
-            /* 小屏关闭强制吸附，改为自然滚动 */
             html { scroll-snap-type: none; }
             .chapter { min-height: auto; padding: 72px 20px 56px; }
             .hero { min-height: 100vh; }
@@ -842,7 +835,6 @@
             .chapter-name { letter-spacing: 2px; }
         }
 
-        /* 尊重系统"减少动态效果"偏好 */
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; scroll-snap-type: none; }
             .chapter-inner > *, .chapter .card {
@@ -935,7 +927,7 @@
 ║                  ★  文 燈 ！ ★                          ║
 ║                 恭喜你發現彩蛋！                          ║
 ╚══════════════════════════════════════════════════════════╝
--->
+-->
 <body class="dark-mode">
 
     <script>
@@ -944,7 +936,7 @@
                 if (localStorage.getItem('wdThemeMode') === 'light') {
                     document.body.classList.remove('dark-mode');
                 }
-            } catch (e) { /* storage unavailable: keep dark default */ }
+            } catch (e) {}
         })();
     </script>
 
@@ -1317,6 +1309,13 @@
                         <button class="theme-toggle" onclick="toggleTheme()" id="footerThemeBtn" title="切換主題">🌙</button>
                     </div>
                 </div>
+                <div style="margin-top: 12px; display: flex; justify-content: center;">
+                    <!-- hitwebcounter Code START -->
+                    <a href="https://www.hitwebcounter.com/" target="_blank" rel="noopener" title="Web Counter">
+                        <img src="https://www.hitwebcounter.com/counter/counter.php?page=21532285&amp;style=0001&amp;nbdigits=9&amp;type=page" alt="Web Counter" decoding="async" style="border:0;max-width:100%;height:auto;" />
+                    </a>
+                    <!-- hitwebcounter Code END -->
+                </div>
             </div>
         </section>
 
@@ -1378,7 +1377,6 @@
         const navDots = Array.from(document.querySelectorAll('.nav-dot'));
 
         if ('IntersectionObserver' in window) {
-            // 入场动画：进入视口即激活
             const revealObserver = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
                     if (entry.isIntersecting) entry.target.classList.add('is-active');
@@ -1386,7 +1384,6 @@
             }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
             chapters.forEach(ch => revealObserver.observe(ch));
 
-            // 导航高亮：用「视口中部窄带」判断当前章节，准确且不抖动
             const navObserver = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
                     if (entry.isIntersecting) setActiveNav(entry.target.id);
@@ -1432,7 +1429,6 @@
             });
         });
 
-        // 終章「回到序章」
         document.querySelectorAll('[data-scroll-top]').forEach(a => {
             a.addEventListener('click', (e) => {
                 e.preventDefault();

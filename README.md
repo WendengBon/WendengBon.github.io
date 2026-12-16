@@ -27,7 +27,7 @@
 
 - 純靜態 HTML / CSS / JavaScript，**沒有建置步驟**。
 - **沒有** `package.json`、lockfile、`node_modules` 或 vendor 目錄；沒有第三方執行期函式庫。
-- 資料優先存在瀏覽器本機（`localStorage`），沒有帳號系統、沒有追蹤器。
+- 資料優先存在瀏覽器本機（`localStorage`），沒有帳號系統；除頁尾嵌入的 HitWebCounter 訪客計數器圖片外，沒有其他追蹤器或分析服務。
 - 部署於 GitHub Pages，`main` 分支即發佈來源。
 - 內部頁面、CSS、JS 與背景使用相對路徑；部署後會解析為 `https://wendengbon.github.io/...`。外部連結才使用絕對網址。
 
@@ -75,7 +75,7 @@
 
 - 檔案內附 `SPDX-License-Identifier: CC0-1.0`。
 - CC0 素材可與 AGPL 程式碼安全組合，不會被 AGPL 反向覆蓋。
-- 目前版本**沒有**第三方圖片、也沒有熱鏈圖片。
+- 本專案倉庫內**沒有**第三方圖片；唯一的第三方圖片請求是頁尾嵌入的 HitWebCounter 訪客計數器（外部服務，見下方「第三方素材與外部服務」）。
 
 ### 網路條款（AGPL §13 · Remote Network Interaction）
 
@@ -89,11 +89,13 @@
 
 ## 第三方素材與外部服務
 
-目前版本**不含任何第三方圖片或第三方圖片熱鏈**。
+本專案倉庫內**不含第三方圖片檔**。頁面會向外部服務請求訪客計數器圖片：
 
+- **HitWebCounter（訪客計數器）**：七個頁面頁尾各嵌入一個 `<img>`（`https://www.hitwebcounter.com/counter/counter.php?page=...`），用於統計各頁訪問次數。載入頁面時瀏覽器會向該服務發出請求，服務端可見請求 IP、User-Agent 等一般網頁請求資訊。圖片不隨本倉庫散布，其著作權與服務條款屬 HitWebCounter 所有。
+  - 頁面 ID：`index` 21532285（style 0001）；`light` 21532290、`editor` 21532289、`whiteboard` 21532291、`cad` 21532292、`bookshelf` 21532293、`todo` 21532294（style 0024）。
 - 背景：`assets/bg-dark.svg`、`assets/bg-light.svg`，本專案原創，CC0-1.0。
 - 字型與 Emoji：僅使用使用者作業系統提供的字型與 Emoji，沒有散布字型檔。
-- 外部服務：WordPress、GitHub、Bilibili、小紅書、微信、百度網盤等連結由各自權利人營運，依其條款使用。
+- 其他外部連結：WordPress、GitHub、Bilibili、小紅書、微信、百度網盤等連結由各自權利人營運，依其條款使用。
 
 完整聲明見 [NOTICE](NOTICE)。
 
@@ -107,7 +109,7 @@
 - 傳遞依賴：**0**（沒有依賴樹，因此不存在深層 AGPL/GPL 傳遞依賴）。
 - 隨倉庫散布的第三方函式庫：**0**。
 - 發現在程式碼層的授權衝突：**0**（沒有 GPLv2、沒有專有程式碼被併入）。
-- 第三方圖片／熱鏈素材：**0**。
+- 倉庫內第三方圖片：**0**；外部嵌入圖片：**1 個外部服務**（HitWebCounter 計數器，7 個頁面各一，不隨倉庫散布）。
 - 原創 CC0 視覺素材：2 個 SVG。
 
 完整清單、SPDX 標識、相容性矩陣與處置方式見 **[SBOM.md](SBOM.md)**；機器可讀版本見 **[sbom.cdx.json](sbom.cdx.json)**。

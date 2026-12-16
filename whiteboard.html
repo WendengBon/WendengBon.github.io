@@ -405,6 +405,25 @@
         }
     </style>
 </head>
+	<!--
+╔══════════════════════════════════════════════════════════╗
+║     ██╗    ██╗███████╗███╗   ██╗                         ║
+║     ██║    ██║██╔════╝████╗  ██║                         ║
+║     ██║ █╗ ██║█████╗  ██╔██╗ ██║                         ║
+║     ██║███╗██║██╔══╝  ██║╚██╗██║                         ║
+║     ╚███╔███╔╝███████╗██║ ╚████║                         ║
+║      ╚══╝╚══╝ ╚══════╝╚═╝  ╚═══╝                         ║
+║     ██████╗ ███████╗███╗   ██╗ ██████╗                   ║
+║     ██╔══██╗██╔════╝████╗  ██║██╔════╝                   ║
+║     ██║  ██║█████╗  ██╔██╗ ██║██║  ███╗                  ║
+║     ██║  ██║██╔══╝  ██║╚██╗██║██║   ██║                  ║
+║     ██████╔╝███████╗██║ ╚████║╚██████╔╝                  ║
+║     ╚═════╝ ╚══════╝╚═╝  ╚═══╝ ╚═════╝                   ║
+║                                                          ║
+║                  ★  文 燈 ！ ★                          ║
+║                 恭喜你發現彩蛋！                          ║
+╚══════════════════════════════════════════════════════════╝
+-->
 <body class="dark-mode">
 
     <script>
@@ -413,7 +432,7 @@
                 if (localStorage.getItem('wdThemeMode') === 'light') {
                     document.body.classList.remove('dark-mode');
                 }
-            } catch (e) { /* storage unavailable: keep dark default */ }
+            } catch (e) {}
         })();
     </script>
 
@@ -534,6 +553,14 @@
             <span><a href="index.html" target="_blank" rel="noopener">文燈 · 官方</a> · 一盞油燈 · 一方書齋 · <a href="https://github.com/WendengBon/WendengBon.github.io" target="_blank" rel="noopener">源碼</a> · <a href="https://github.com/WendengBon/WendengBon.github.io/blob/main/LICENSE" target="_blank" rel="noopener">AGPL-3.0-only</a></span>
         </footer>
 
+        <div style="margin-top: 12px; display: flex; justify-content: center;">
+            <!-- hitwebcounter Code START -->
+            <a href="https://www.hitwebcounter.com/" target="_blank" rel="noopener" title="Web Counter">
+                <img src="https://www.hitwebcounter.com/counter/counter.php?page=21532291&amp;style=0024&amp;nbdigits=9&amp;type=page" alt="Web Counter" decoding="async" style="border:0;max-width:100%;height:auto;" />
+            </a>
+            <!-- hitwebcounter Code END -->
+        </div>
+
     </main>
 
     <div class="cyber-toast-host" aria-live="polite"></div>
@@ -544,9 +571,7 @@
         (function () {
             'use strict';
 
-            /* ============================================================
-               主題
-               ============================================================ */
+            /* 主題 */
             var themeState = { darkMode: localStorage.getItem('wdThemeMode') !== 'light' };
             var themeBtn = document.getElementById('themeBtn');
 
@@ -563,9 +588,7 @@
             });
             applyTheme();
 
-            /* ============================================================
-               常數與狀態
-               ============================================================ */
+            /* 常數與狀態 */
             var STORAGE_KEY = 'wd_whiteboard_v1';
             var TAU = Math.PI * 2;
 
@@ -622,9 +645,7 @@
                 arrow: 'ARROW', text: 'TEXT', pan: 'PAN'
             };
 
-            /* ============================================================
-               小工具
-               ============================================================ */
+            /* 小工具 */
             function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
 
             function isHexColor(value) {
@@ -658,9 +679,7 @@
                 return { x: (sx - view.x) / view.scale, y: (sy - view.y) / view.scale };
             }
 
-            /* ============================================================
-               .WDT 序列化 / 解析（共用 assets/wdt.js）
-               ============================================================ */
+            /* .WDT 序列化 / 解析 */
             function serializeWdt() {
                 return WDT.serialize(board);
             }
@@ -669,9 +688,7 @@
                 return WDT.parse(text);
             }
 
-            /* ============================================================
-               歷史紀錄 / 本機存檔
-               ============================================================ */
+            /* 歷史紀錄 / 本機存檔 */
             function snapshot() {
                 return JSON.stringify({ background: board.background, objects: board.objects });
             }
@@ -754,9 +771,7 @@
                 }
             }
 
-            /* ============================================================
-               介面同步
-               ============================================================ */
+            /* 介面同步 */
             function updateObjectCount() {
                 statusCount.textContent = board.objects.length + ' 物件';
             }
@@ -806,9 +821,7 @@
                 hint.classList.add('is-hidden');
             }
 
-            /* ============================================================
-               畫布渲染
-               ============================================================ */
+            /* 畫布渲染 */
             function requestRender() {
                 if (rafId) return;
                 rafId = window.requestAnimationFrame(function () {
@@ -983,9 +996,7 @@
                 }
             }
 
-            /* ============================================================
-               形狀建立
-               ============================================================ */
+            /* 形狀建立 */
             function buildShape(tool, start, end, shiftKey) {
                 var color = state.color;
                 var width = state.size;
@@ -1045,9 +1056,7 @@
                 return null;
             }
 
-            /* ============================================================
-               指標互動
-               ============================================================ */
+            /* 指標互動 */
             function pressureOf(e) {
                 if (e.pointerType === 'mouse') return 1;
                 var p = Number(e.pressure);
@@ -1090,7 +1099,7 @@
             canvas.addEventListener('pointerdown', function (e) {
                 if (e.button === 2) return;
                 e.preventDefault();
-                try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+                try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
 
                 var pos = getCanvasPos(e);
                 var world = screenToWorld(pos.sx, pos.sy);
@@ -1247,9 +1256,7 @@
                 e.preventDefault();
             });
 
-            /* ============================================================
-               縮放 / 漫遊
-               ============================================================ */
+            /* 縮放 / 漫遊 */
             function zoomAt(sx, sy, factor) {
                 var next = clamp(view.scale * factor, 0.15, 6);
                 if (next === view.scale) return;
@@ -1340,9 +1347,7 @@
                 requestRender();
             }
 
-            /* ============================================================
-               顏色 / 筆刷 / 背景
-               ============================================================ */
+            /* 顏色 / 筆刷 / 背景 */
             function buildSwatches(host, colors, onPick) {
                 for (var i = 0; i < colors.length; i++) {
                     (function (color) {
@@ -1403,9 +1408,7 @@
                 })(toolButtons[t]);
             }
 
-            /* ============================================================
-               復原 / 重做 / 清空 / 新畫布
-               ============================================================ */
+            /* 復原 / 重做 / 清空 / 新畫布 */
             undoBtn.addEventListener('click', undo);
             redoBtn.addEventListener('click', redo);
 
@@ -1438,9 +1441,7 @@
                 toast('新畫布已建立', 'success');
             });
 
-            /* ============================================================
-               匯入 / 匯出
-               ============================================================ */
+            /* 匯入 / 匯出 */
             document.getElementById('exportBtn').addEventListener('click', function () {
                 var text = serializeWdt();
                 var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
@@ -1485,9 +1486,7 @@
                 fileInput.value = '';
             });
 
-            /* ============================================================
-               全屏
-               ============================================================ */
+            /* 全屏 */
             function fullscreenElement() {
                 return document.fullscreenElement || document.webkitFullscreenElement || null;
             }
@@ -1529,9 +1528,7 @@
             document.addEventListener('fullscreenchange', onFullscreenChange);
             document.addEventListener('webkitfullscreenchange', onFullscreenChange);
 
-            /* ============================================================
-               鍵盤
-               ============================================================ */
+            /* 鍵盤 */
             document.addEventListener('keydown', function (e) {
                 if (isTypingTarget(e.target)) return;
 
@@ -1590,9 +1587,7 @@
                 wrap.classList.remove('space-pan');
             });
 
-            /* ============================================================
-               尺寸監聽 / 初始化
-               ============================================================ */
+            /* 尺寸監聽 / 初始化 */
             if ('ResizeObserver' in window) {
                 new ResizeObserver(function () { requestRender(); }).observe(wrap);
             } else {

@@ -28,7 +28,7 @@
         updateProgress();
     }
 
-    /* 行動瀏覽器狀態列顏色跟隨主題 */
+    /* 狀態列主題色 */
     function syncThemeColor() {
         var meta = document.querySelector('meta[name="theme-color"]');
         if (!meta || !document.body) return;
@@ -42,7 +42,7 @@
         });
     }
 
-    /* Toast 工具（若頁面有 .cyber-toast-host） */
+    /* Toast */
     window.cyberToast = function (message, type, duration) {
         var host = document.querySelector('.cyber-toast-host');
         if (!host) return;

@@ -1,13 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 /* Copyright (C) 2026 WendengBon */
 
-/* ==========================================================================
-   文燈 · WDT/1 — 白板存檔格式
-   純 UTF-8 文字：
-     第 1 行  WENDENG-WHITEBOARD/1
-     第 2 行起 JSON（app / format / version / savedAt / background / objects）
-   此檔同時支援瀏覽器（window.WDT）與 Node（require）。
-   ========================================================================== */
+/* 文燈 · WDT/1 白板存檔格式 */
 (function (root, factory) {
     if (typeof module === 'object' && module.exports) {
         module.exports = factory();
@@ -117,10 +111,7 @@
         return null;
     }
 
-    /**
-     * @param {{background:string, objects:Array}} board
-     * @returns {string} UTF-8 文字存檔
-     */
+    /** Serializes a board to WDT text. */
     function serialize(board) {
         var objects = board && Array.isArray(board.objects) ? board.objects : [];
         var background = board && isHexColor(board.background) ? board.background : '#0d1119';
@@ -135,10 +126,7 @@
         return HEADER + '\n' + JSON.stringify(doc, null, 2) + '\n';
     }
 
-    /**
-     * @param {string} text
-     * @returns {{background:string, objects:Array}}
-     */
+    /** Parses WDT text into a board. */
     function parse(text) {
         text = String(text == null ? '' : text).replace(/^\uFEFF/, '');
         var newline = text.indexOf('\n');

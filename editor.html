@@ -214,7 +214,6 @@
             font-variant-numeric: tabular-nums;
         }
 
-        /* label 內隱藏 file input */
         .cyber-toolbar label.cyber-btn {
             cursor: pointer;
         }
@@ -282,6 +281,25 @@
         }
         </style>
 </head>
+	<!--
+╔══════════════════════════════════════════════════════════╗
+║     ██╗    ██╗███████╗███╗   ██╗                         ║
+║     ██║    ██║██╔════╝████╗  ██║                         ║
+║     ██║ █╗ ██║█████╗  ██╔██╗ ██║                         ║
+║     ██║███╗██║██╔══╝  ██║╚██╗██║                         ║
+║     ╚███╔███╔╝███████╗██║ ╚████║                         ║
+║      ╚══╝╚══╝ ╚══════╝╚═╝  ╚═══╝                         ║
+║     ██████╗ ███████╗███╗   ██╗ ██████╗                   ║
+║     ██╔══██╗██╔════╝████╗  ██║██╔════╝                   ║
+║     ██║  ██║█████╗  ██╔██╗ ██║██║  ███╗                  ║
+║     ██║  ██║██╔══╝  ██║╚██╗██║██║   ██║                  ║
+║     ██████╔╝███████╗██║ ╚████║╚██████╔╝                  ║
+║     ╚═════╝ ╚══════╝╚═╝  ╚═══╝ ╚═════╝                   ║
+║                                                          ║
+║                  ★  文 燈 ！ ★                          ║
+║                 恭喜你發現彩蛋！                          ║
+╚══════════════════════════════════════════════════════════╝
+-->
 <body class="dark-mode">
 
     <script>
@@ -290,11 +308,11 @@
                 if (localStorage.getItem('wdThemeMode') === 'light') {
                     document.body.classList.remove('dark-mode');
                 }
-            } catch (e) { /* storage unavailable: keep dark default */ }
+            } catch (e) {}
         })();
     </script>
 
-    <!-- 賽博朋克壁紙（疊在掃描線下層） -->
+    <!-- 壁紙 -->
     <div class="wallpaper-layer" aria-hidden="true"></div>
 
     <div class="cyber-ambient" aria-hidden="true"></div>
@@ -332,7 +350,6 @@
 
             <div class="editor-wrapper">
                 <div class="tab-bar" id="tabBar">
-                    <!-- 動態生成 -->
                 </div>
                 <textarea class="editor-textarea" id="editor" spellcheck="false" placeholder="在此編輯 … 可開啟多個檔案（標籤）"></textarea>
                 <div class="editor-status">
@@ -355,6 +372,14 @@
             <span><a href="index.html" target="_blank" rel="noopener">文燈 · 官方</a> · 一盞油燈 · 一方書齋 · <a href="https://github.com/WendengBon/WendengBon.github.io" target="_blank" rel="noopener">源碼</a> · <a href="https://github.com/WendengBon/WendengBon.github.io/blob/main/LICENSE" target="_blank" rel="noopener">AGPL-3.0-only</a></span>
         </footer>
 
+        <div style="margin-top: 12px; display: flex; justify-content: center;">
+            <!-- hitwebcounter Code START -->
+            <a href="https://www.hitwebcounter.com/" target="_blank" rel="noopener" title="Web Counter">
+                <img src="https://www.hitwebcounter.com/counter/counter.php?page=21532289&amp;style=0024&amp;nbdigits=9&amp;type=page" alt="Web Counter" decoding="async" style="border:0;max-width:100%;height:auto;" />
+            </a>
+            <!-- hitwebcounter Code END -->
+        </div>
+
     </main>
 
     <script src="assets/cyber.js"></script>
@@ -362,9 +387,7 @@
 (function() {
             "use strict";
 
-            // ============================================================
-            // 1. 深淺模式
-            // ============================================================
+            // 深淺模式
             const State = {
                 darkMode: localStorage.getItem('wdThemeMode') !== 'light'
             };
@@ -383,12 +406,7 @@
             document.getElementById('themeBtn').addEventListener('click', toggleTheme);
             applyTheme();
 
-            // ============================================================
-            // 2. 每日壁紙
-
-            // ============================================================
-            // 3. 時鐘
-            // ============================================================
+            // 時鐘
             function updateClock() {
                 const now = new Date();
                 const t = now.toTimeString().slice(0, 8);
@@ -397,9 +415,7 @@
             setInterval(updateClock, 1000);
             updateClock();
 
-            // ============================================================
-            // 4. 標籤管理
-            // ============================================================
+            // 標籤管理
             const tabBar = document.getElementById('tabBar');
             const editor = document.getElementById('editor');
             const statusDot = document.getElementById('statusDot');
@@ -433,7 +449,6 @@
                     tabBar.appendChild(btn);
                 });
 
-                // 新增按鈕
                 const addBtn = document.createElement('button');
                 addBtn.className = 'tab-add-btn';
                 addBtn.textContent = '+';
@@ -446,13 +461,11 @@
 
             function switchTab(index) {
                 if (index < 0 || index >= tabs.length) return;
-                // 保存當前內容
                 if (tabs[currentIndex]) {
                     tabs[currentIndex].content = editor.value;
                 }
                 currentIndex = index;
                 editor.value = tabs[currentIndex].content;
-                // 更新標籤樣式
                 const items = tabBar.querySelectorAll('.tab-item');
                 items.forEach((btn, idx) => {
                     btn.classList.toggle('active', idx === index);
@@ -468,7 +481,6 @@
 
             function closeTab(index) {
                 if (tabs.length <= 1) {
-                    // 最後一個標籤不關閉，清空內容
                     tabs[0] = { name: '未命名', content: '' };
                     switchTab(0);
                     renderTabs();
@@ -497,7 +509,6 @@
                 return div.innerHTML;
             }
 
-            // 監聽編輯器輸入
             editor.addEventListener('input', function() {
                 if (tabs[currentIndex]) {
                     tabs[currentIndex].content = editor.value;
@@ -505,9 +516,7 @@
                 updateStatus('已修改', false);
             });
 
-            // ============================================================
-            // 5. 拖曳開啟檔案
-            // ============================================================
+            // 拖曳開啟檔案
             const dropTarget = document.querySelector('.editor-wrapper');
             ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(evt => {
                 dropTarget.addEventListener(evt, (e) => {
@@ -538,10 +547,7 @@
                 }
             });
 
-            // ============================================================
-            // 6. 全局操作
-            // ============================================================
-            // 開啟檔案 (input)
+            // 全局操作
             document.getElementById('globalFileInput').addEventListener('change', function(e) {
                 const files = this.files;
                 if (!files || files.length === 0) return;
@@ -558,7 +564,6 @@
                 this.value = '';
             });
 
-            // 儲存
             document.getElementById('saveBtn').addEventListener('click', function() {
                 const tab = tabs[currentIndex];
                 if (!tab) return;
@@ -588,13 +593,11 @@
                 updateStatus('已儲存 ✓', true);
             });
 
-            // 新增標籤
             document.getElementById('resetBtn').addEventListener('click', function() {
                 addTab('未命名', '');
                 switchTab(tabs.length - 1);
             });
 
-            // 鍵盤快捷鍵
             document.addEventListener('keydown', function(e) {
                 if ((e.ctrlKey || e.metaKey) && e.key === 's') {
                     e.preventDefault();
@@ -606,9 +609,7 @@
                 }
             });
 
-            // ============================================================
-            // 7. 初始化
-            // ============================================================
+            // 初始化
             const defaultContent = `// 歡迎使用文燈線上編輯器
 // 支援多標籤、深淺模式、每日壁紙
 // 開啟檔案或拖曳至此

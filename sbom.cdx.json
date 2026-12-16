@@ -4,7 +4,7 @@
   "serialNumber": "urn:uuid:9d6f2a4e-0b7c-4f51-9a3e-7c2d8b1f6a05",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-05T13:20:00Z",
+    "timestamp": "2026-12-16T16:35:52Z",
     "tools": {
       "components": [
         {
@@ -156,6 +156,35 @@
         {
           "name": "distributed",
           "value": "false"
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "bom-ref": "service:hitwebcounter",
+      "name": "HitWebCounter",
+      "description": "External visit counter image embedded in the footer of seven pages.",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://www.hitwebcounter.com/"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "NOASSERTION"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "distributed",
+          "value": "false"
+        },
+        {
+          "name": "pages",
+          "value": "index=21532285/style=0001; light=21532290/style=0024; editor=21532289/style=0024; whiteboard=21532291/style=0024; cad=21532292/style=0024; bookshelf=21532293/style=0024; todo=21532294/style=0024"
         }
       ]
     }

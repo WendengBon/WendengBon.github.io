@@ -16,9 +16,9 @@ THIRD-PARTY NOTICES
 No third-party source code (MIT, Apache-2.0, GPL, etc.) is included in this
 repository. The site's HTML, CSS and JavaScript are original project code.
 
-No third-party image assets are included or hotlinked by the current version.
-The two background illustrations are original works created for this project
-and dedicated to the public domain:
+No third-party image files are included in this repository. The two background
+illustrations are original works created for this project and dedicated to the
+public domain:
 
 - assets/bg-dark.svg  — SPDX: CC0-1.0
 - assets/bg-light.svg — SPDX: CC0-1.0
@@ -26,9 +26,18 @@ and dedicated to the public domain:
 Fonts and emoji are provided by the user's operating system; no font or emoji
 asset files are distributed with this project.
 
-External services and links (WordPress, GitHub, Bilibili, Xiaohongshu, WeChat,
-Baidu Pan, etc.) are operated by their respective owners under their own terms.
-This project does not claim any rights over their content.
+Each page embeds a third-party visit counter image from HitWebCounter
+(https://www.hitwebcounter.com/). The image is loaded from that service at
+view time and is not part of this repository. Such requests are subject to
+HitWebCounter's own terms and privacy practices. Page IDs:
+index 21532285 (style 0001); light 21532290; editor 21532289;
+whiteboard 21532291; cad 21532292; bookshelf 21532293; todo 21532294
+(style 0024).
+
+External services and links (HitWebCounter, WordPress, GitHub, Bilibili,
+Xiaohongshu, WeChat, Baidu Pan, etc.) are operated by their respective owners
+under their own terms. This project does not claim any rights over their
+content.
 
 ===============================================================================
 NOTICE RETENTION

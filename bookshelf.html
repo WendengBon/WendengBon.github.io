@@ -490,6 +490,25 @@
         }
         </style>
 </head>
+	<!--
+╔══════════════════════════════════════════════════════════╗
+║     ██╗    ██╗███████╗███╗   ██╗                         ║
+║     ██║    ██║██╔════╝████╗  ██║                         ║
+║     ██║ █╗ ██║█████╗  ██╔██╗ ██║                         ║
+║     ██║███╗██║██╔══╝  ██║╚██╗██║                         ║
+║     ╚███╔███╔╝███████╗██║ ╚████║                         ║
+║      ╚══╝╚══╝ ╚══════╝╚═╝  ╚═══╝                         ║
+║     ██████╗ ███████╗███╗   ██╗ ██████╗                   ║
+║     ██╔══██╗██╔════╝████╗  ██║██╔════╝                   ║
+║     ██║  ██║█████╗  ██╔██╗ ██║██║  ███╗                  ║
+║     ██║  ██║██╔══╝  ██║╚██╗██║██║   ██║                  ║
+║     ██████╔╝███████╗██║ ╚████║╚██████╔╝                  ║
+║     ╚═════╝ ╚══════╝╚═╝  ╚═══╝ ╚═════╝                   ║
+║                                                          ║
+║                  ★  文 燈 ！ ★                          ║
+║                 恭喜你發現彩蛋！                          ║
+╚══════════════════════════════════════════════════════════╝
+-->
 <body class="dark-mode">
 
     <script>
@@ -498,11 +517,11 @@
                 if (localStorage.getItem('wdThemeMode') === 'light') {
                     document.body.classList.remove('dark-mode');
                 }
-            } catch (e) { /* storage unavailable: keep dark default */ }
+            } catch (e) {}
         })();
     </script>
 
-    <!-- 賽博朋克壁紙（疊在掃描線下層） -->
+    <!-- 壁紙 -->
     <div class="wallpaper-layer" aria-hidden="true"></div>
 
     <div class="cyber-ambient" aria-hidden="true"></div>
@@ -573,6 +592,14 @@
             <span><a href="index.html" target="_blank" rel="noopener">文燈 · 官方</a> · 一盞油燈 · 一方書齋 · <a href="https://github.com/WendengBon/WendengBon.github.io" target="_blank" rel="noopener">源碼</a> · <a href="https://github.com/WendengBon/WendengBon.github.io/blob/main/LICENSE" target="_blank" rel="noopener">AGPL-3.0-only</a></span>
         </footer>
 
+        <div style="margin-top: 12px; display: flex; justify-content: center;">
+            <!-- hitwebcounter Code START -->
+            <a href="https://www.hitwebcounter.com/" target="_blank" rel="noopener" title="Web Counter">
+                <img src="https://www.hitwebcounter.com/counter/counter.php?page=21532293&amp;style=0024&amp;nbdigits=9&amp;type=page" alt="Web Counter" decoding="async" style="border:0;max-width:100%;height:auto;" />
+            </a>
+            <!-- hitwebcounter Code END -->
+        </div>
+
     </main>
 
     <!-- ===== 新增／編輯 Modal ===== -->
@@ -635,9 +662,7 @@
 (function() {
             "use strict";
 
-            // ============================================================
-            // 1. 深淺模式
-            // ============================================================
+            // 深淺模式
             const State = {
                 darkMode: localStorage.getItem('wdThemeMode') !== 'light'
             };
@@ -654,12 +679,7 @@
             });
             applyTheme();
 
-            // ============================================================
-            // 2. 每日壁紙
-
-            // ============================================================
-            // 3. 書櫃資料管理
-            // ============================================================
+            // 書櫃資料管理
             let books = JSON.parse(localStorage.getItem('wd_books') || '[]');
             let editingId = null;
 
@@ -686,9 +706,7 @@
             const saveBtn = document.getElementById('modalSave');
             const cancelBtn = document.getElementById('modalCancel');
 
-            // ============================================================
-            // 4. 渲染書櫃
-            // ============================================================
+            // 渲染書櫃
             function render() {
                 const query = searchInput.value.trim().toLowerCase();
                 const status = statusFilter.value;
@@ -700,7 +718,6 @@
                     return matchName && matchStatus;
                 });
 
-                // 更新統計
                 const total = books.length;
                 const reading = books.filter(b => b.status === 'reading').length;
                 const read = books.filter(b => b.status === 'read').length;
@@ -725,7 +742,6 @@
                     const card = document.createElement('div');
                     card.className = 'book-card';
 
-                    // 封面
                     const coverDiv = document.createElement('div');
                     coverDiv.className = 'cover';
                     if (book.cover && book.cover.trim()) {
@@ -743,13 +759,11 @@
                     }
                     card.appendChild(coverDiv);
 
-                    // 書名
                     const titleEl = document.createElement('div');
                     titleEl.className = 'title';
                     titleEl.textContent = book.title || '未命名';
                     card.appendChild(titleEl);
 
-                    // 作者
                     if (book.author) {
                         const authorEl = document.createElement('div');
                         authorEl.className = 'author';
@@ -757,7 +771,6 @@
                         card.appendChild(authorEl);
                     }
 
-                    // 狀態與評分
                     const meta = document.createElement('div');
                     meta.className = 'meta';
                     const statusMap = {
@@ -780,7 +793,6 @@
 
                     card.appendChild(meta);
 
-                    // 刪除按鈕
                     const delBtn = document.createElement('button');
                     delBtn.className = 'del-btn';
                     delBtn.textContent = '✕';
@@ -794,7 +806,6 @@
                     });
                     card.appendChild(delBtn);
 
-                    // 點擊卡片編輯
                     card.addEventListener('click', (e) => {
                         if (e.target.closest('.del-btn')) return;
                         openEditModal(book);
@@ -804,16 +815,12 @@
                 });
             }
 
-            // ============================================================
-            // 5. 儲存與載入
-            // ============================================================
+            // 儲存與載入
             function saveData() {
                 localStorage.setItem('wd_books', JSON.stringify(books));
             }
 
-            // ============================================================
-            // 6. Modal 操作
-            // ============================================================
+            // Modal 操作
             function openModal(book) {
                 overlay.classList.add('open');
                 if (book) {
@@ -880,19 +887,15 @@
                 openModal(book);
             }
 
-            // ============================================================
-            // 7. 事件綁定
-            // ============================================================
+            // 事件綁定
             document.getElementById('openAddModal').addEventListener('click', () => openModal(null));
             cancelBtn.addEventListener('click', closeModal);
             saveBtn.addEventListener('click', saveBook);
 
-            // 點擊 overlay 關閉
             overlay.addEventListener('click', (e) => {
                 if (e.target === overlay) closeModal();
             });
 
-            // Enter 快捷儲存
             document.querySelectorAll('.modal input, .modal select, .modal textarea').forEach(el => {
                 el.addEventListener('keydown', (e) => {
                     if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') {
@@ -902,13 +905,10 @@
                 });
             });
 
-            // 搜尋與篩選
             searchInput.addEventListener('input', render);
             statusFilter.addEventListener('change', render);
 
-            // ============================================================
-            // 8. 匯出 / 匯入
-            // ============================================================
+            // 匯出 / 匯入
             document.getElementById('exportBtn').addEventListener('click', () => {
                 const blob = new Blob([JSON.stringify(books, null, 2)], { type: 'application/json' });
                 const a = document.createElement('a');
@@ -944,10 +944,7 @@
                 e.target.value = '';
             });
 
-            // ============================================================
-            // 9. 初始化
-            // ============================================================
-            // 如果沒有書籍，加入幾本範例
+            // 初始化
             if (books.length === 0) {
                 books = [{
                     id: 'demo1',

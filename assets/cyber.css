@@ -1,14 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 /* Copyright (C) 2026 WendengBon */
 
-/* ==========================================================================
-   文燈 · CYBER THEME SYSTEM
-   共用設計語言：霓虹 / 網格 / CRT 掃描線 / 切角 / 本地優先
-   與 index.html「NEON GRID EDITION」保持一致
-   ========================================================================== */
+/* 文燈 · CYBER THEME SYSTEM */
 
 :root {
-    /* 淺色模式：接近 Claude Monet 壁紙的淺色玻璃感 */
+    /* 淺色模式 */
     --bg: #f2f4f9;
     --bg-deep: #e8ecf4;
     --grid: rgba(0, 100, 120, 0.10);
@@ -43,7 +39,6 @@
     --cut: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
     --cut-sm: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
 
-    /* 壁紙：淺色 = Claude Monet */
     --wallpaper: url("bg-light.svg");
     --wallpaper-opacity: 0.92;
     --wallpaper-tint: rgba(248, 250, 254, 0.3);
@@ -111,7 +106,6 @@ body {
     background-color: var(--bg);
     letter-spacing: 0.2px;
     -webkit-font-smoothing: antialiased;
-    /* clip 不會創建滾動容器，保證 html 仍是根滾動容器 */
     overflow-x: hidden;
     overflow-x: clip;
     transition: background-color 0.5s ease;
@@ -173,7 +167,7 @@ body::after {
     opacity: 0.34;
 }
 
-/* 賽博朋克壁紙 — 疊在網格之上、CRT 掃描線之下 */
+/* 壁紙 */
 .wallpaper-layer {
     position: fixed;
     inset: 0;
@@ -188,7 +182,6 @@ body::after {
     transition: opacity 0.6s ease;
 }
 
-/* 暗化與霓虹染色，確保文字可讀 */
 .wallpaper-layer::after {
     content: "";
     position: absolute;
@@ -821,9 +814,7 @@ body::after {
     }
 }
 
-/* ==========================================================================
-   淺色模式微調：白底 + 深色文字，保留霓虹點綴
-   ========================================================================== */
+/* 淺色模式微調 */
 body:not(.dark-mode)::after {
     opacity: 0.14;
 }
